@@ -1,0 +1,183 @@
+from functools import wraps
+
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.contrib.auth.views import redirect_to_login
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from characters.models import Character, CharacterStatus, Discovery, Party, XPEvent
+from characters.services import consolidate_xp, pending_xp
+from rules.models import StatusDefinition
+from scenes.models import Scene
+from wiki.models import Entry
+from core.theme import PREVIEW_KEY, theme_file_exists
+from world.models import Biome, Campaign, Location
+
+
+def gm_required(view):
+    """Staff only. Anonymous visitors go to login. Signed-in players get a 403."""
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not request.user.is_staff:
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+
+@gm_required
+def dashboard(request):
+    campaign = Campaign.get()
+    party_rows = []
+    for character in Character.objects.filter(kind=Character.PC).select_related("party", "occupation"):
+        party_rows.append({
+            "character": character,
+            "statuses": character.statuses.filter(active=True).select_related("definition"),
+            "pending": sum(pending_xp(character).values()),
+        })
+    return render(request, "gm/dashboard.html", {
+        "campaign": campaign,
+        "party_rows": party_rows,
+        "status_definitions": StatusDefinition.objects.all(),
+        "open_scenes": Scene.objects.filter(closed_at__isnull=True),
+        "locations": Location.objects.select_related("biome"),
+        "pending_events": XPEvent.objects.filter(consolidated_at__isnull=True, voided=False).select_related("character", "mastery")[:30],
+    })
+
+
+@gm_required
+@require_POST
+def adjust_hp(request, pk):
+    character = get_object_or_404(Character, pk=pk)
+    try:
+        delta = int(request.POST.get("delta", "0"))
+    except ValueError:
+        delta = 0
+    character.apply_hp_delta(delta)
+    if character.state == Character.LAST_BREATH:
+        messages.warning(request, f"{character.name} is in Last Breath.")
+    return redirect("gm:dashboard")
+
+
+@gm_required
+@require_POST
+def add_status(request, pk):
+    character = get_object_or_404(Character, pk=pk)
+    definition = get_object_or_404(StatusDefinition, pk=request.POST.get("definition"))
+    CharacterStatus.apply(character, definition, Campaign.get().current_day, request.POST.get("cause", "")[:200])
+    return redirect("gm:dashboard")
+
+
+@gm_required
+@require_POST
+def status_action(request, pk):
+    status = get_object_or_404(CharacterStatus, pk=pk)
+    action = request.POST.get("action")
+    if action == "treat":
+        status.treated = True
+        status.treated_day = Campaign.get().current_day
+    elif action == "remove":
+        status.active = False
+    status.save()
+    return redirect("gm:dashboard")
+
+
+@gm_required
+@require_POST
+def void_xp(request, pk):
+    event = get_object_or_404(XPEvent, pk=pk, consolidated_at__isnull=True)
+    event.voided = True
+    event.save(update_fields=["voided"])
+    return redirect("gm:dashboard")
+
+
+@gm_required
+@require_POST
+def rest(request):
+    """Quick rest for the whole party with a Poor shelter and a Poor meal. For a real rest with
+    shelter, meals and a location, open a Rest scene instead."""
+    from rules.models import ShelterType
+    from scenes.services import DEFAULT_INFECTION_RATING, rest_report, run_rest
+
+    characters = list(Character.objects.filter(kind=Character.PC))
+    results = run_rest(characters, ShelterType.objects.get(name="Poor"), "poor", 0, DEFAULT_INFECTION_RATING)
+    messages.success(request, f"Rest complete. It is now day {Campaign.get().current_day}.")
+    for line in rest_report(results):
+        messages.info(request, line)
+    return redirect("gm:dashboard")
+
+
+@gm_required
+def biomes(request):
+    return render(request, "gm/biomes.html", {"biomes": Biome.objects.prefetch_related("locations", "spawns__monster")})
+
+
+@gm_required
+def discoveries(request):
+    party = Party.default()
+    if request.method == "POST":
+        entry = get_object_or_404(Entry, pk=request.POST.get("entry"))
+        level = int(request.POST.get("level", Entry.KNOWN))
+        if level not in dict(Entry.LEVELS):
+            level = Entry.KNOWN
+        target = request.POST.get("target", "party")
+        source = request.POST.get("source", "GM grant")[:120]
+        if target == "party":
+            existing = Discovery.objects.filter(entry=entry, party=party, character__isnull=True).first()
+            if existing:
+                existing.level = max(existing.level, level)
+                existing.save()
+            else:
+                Discovery.objects.create(entry=entry, party=party, level=level, source=source)
+        else:
+            character = get_object_or_404(Character, pk=target)
+            existing = Discovery.objects.filter(entry=entry, character=character, party__isnull=True).first()
+            if existing:
+                existing.level = max(existing.level, level)
+                existing.save()
+            else:
+                Discovery.objects.create(entry=entry, character=character, level=level, source=source)
+        messages.success(request, f"{entry.title} is now known.")
+        return redirect("gm:discoveries")
+    return render(request, "gm/discoveries.html", {
+        "entries": Entry.objects.all(),
+        "characters": Character.objects.filter(kind=Character.PC),
+        "levels": Entry.LEVELS,
+        "granted": Discovery.objects.select_related("entry", "party", "character")[:50],
+    })
+
+
+@gm_required
+@require_POST
+def revoke_discovery(request, pk):
+    get_object_or_404(Discovery, pk=pk).delete()
+    return redirect("gm:discoveries")
+
+
+@gm_required
+@require_POST
+def move_party(request):
+    """Put every player character at a location. Their biome sets the atmosphere they see."""
+    location = get_object_or_404(Location, pk=request.POST.get("location"))
+    count = Character.objects.filter(kind=Character.PC).update(location=location)
+    messages.success(request, f"{count} character{'s' if count != 1 else ''} moved to {location.title} ({location.biome.name}).")
+    return redirect("gm:dashboard")
+
+
+@gm_required
+def themes(request):
+    """Preview any biome atmosphere on your own screen. Players are not affected."""
+    if request.method == "POST":
+        slug = request.POST.get("theme", "")
+        if slug and theme_file_exists(slug):
+            request.session[PREVIEW_KEY] = slug
+        else:
+            request.session.pop(PREVIEW_KEY, None)
+        return redirect("gm:themes")
+    rows = [{"biome": b, "slug": b.theme_slug, "available": theme_file_exists(b.theme_slug)} for b in Biome.objects.all()]
+    return render(request, "gm/themes.html", {"rows": rows, "previewing": request.session.get(PREVIEW_KEY)})

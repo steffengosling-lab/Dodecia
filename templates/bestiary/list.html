@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Monsters · Mastery{% endblock %}
+{% block content %}
+<section class="gm-head">
+  <div>
+    <p class="crumbs"><a href="{% url 'gm:dashboard' %}">GM</a></p>
+    <h1>Monsters</h1>
+    <p class="lede">Monsters never roll. The player rolls a defence against the Attack Value (attack base plus the tier bonus).</p>
+  </div>
+  <div class="inline-form">
+    <a class="button" href="{% url 'bestiary:encounter' %}">Roll an encounter</a>
+    <a class="button button-quiet" href="{% url 'admin:bestiary_monstertype_add' %}">Add monster</a>
+  </div>
+</section>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Creature</th><th class="num">Attack Value</th><th class="num">HP</th><th>Guard (H / B / L)</th><th>Damage</th><th class="num">Danger</th><th>Found in</th></tr></thead>
+  <tbody>
+  {% for m in monsters %}
+  <tr>
+    <th scope="row"><a href="{% url 'admin:bestiary_monstertype_change' m.pk %}">{{ m.title }}</a></th>
+    <td class="num">{{ m.attack_value }} <span class="muted">({{ m.attack_base }} + {{ m.attack_tier.static_bonus }})</span></td>
+    <td class="num">{{ m.hp }}</td>
+    <td>{{ m.guard_head }} / {{ m.guard_body }} / {{ m.guard_legs }}</td>
+    <td>{{ m.damage_modifier|stringformat:"+d" }} {{ m.damage_type.name }}{% if m.wound_flag != "none" %} <span class="tag tag-warn">{{ m.get_wound_flag_display }}</span>{% endif %}</td>
+    <td class="num">{{ m.danger_rating }}</td>
+    <td>{% for s in m.spawns.all %}{{ s.biome.name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">nowhere</span>{% endfor %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

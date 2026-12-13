@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}GM · Mastery{% endblock %}
+{% block content %}
+<section class="gm-head">
+  <div>
+    <h1>GM dashboard</h1>
+    <p class="lede">Day {{ campaign.current_day }}.</p>
+  </div>
+  <nav class="subnav" aria-label="GM">
+    <a href="{% url 'scenes:list' %}">Scenes</a>
+    <a href="{% url 'gm:biomes' %}">Biomes</a>
+    <a href="{% url 'gm:themes' %}">Themes</a>
+    <a href="{% url 'npcs:list' %}">NPCs</a>
+    <a href="{% url 'bestiary:list' %}">Monsters</a>
+    <a href="{% url 'gm:discoveries' %}">Discoveries</a>
+    <a href="{% url 'admin:index' %}">Admin</a>
+  </nav>
+</section>
+
+{% if open_scenes %}
+<section>
+  <h2>Open scenes</h2>
+  {% for s in open_scenes %}<p><a href="{% url 'scenes:detail' s.pk %}"><strong>{{ s.title }}</strong></a> <span class="tag">{{ s.get_scene_type_display }}</span></p>{% endfor %}
+</section>
+{% endif %}
+
+<section>
+  <h2>Where is the party?</h2>
+  <p class="hint">Players see the atmosphere of the biome their character is in. An open scene overrides it.</p>
+  {% if locations %}
+  <form method="post" action="{% url 'gm:move_party' %}" class="inline-form">{% csrf_token %}
+    <label class="visually-hidden" for="move-location">Location</label>
+    <select id="move-location" name="location">{% for l in locations %}<option value="{{ l.pk }}">{{ l.title }} ({{ l.biome.name }})</option>{% endfor %}</select>
+    <button class="button button-quiet">Move the party here</button>
+  </form>
+  {% else %}<p class="empty">Add locations in the <a href="{% url 'admin:world_location_changelist' %}">admin</a> to move the party between them.</p>{% endif %}
+</section>
+
+<section>
+  <h2>Party</h2>
+  {% for row in party_rows %}
+  {% with c=row.character %}
+  <div class="gm-card">
+    <div class="gm-card-head">
+      <h3>{{ c.name }} <span class="state state-{{ c.state }}">{{ c.get_state_display }}</span></h3>
+      <span class="muted">{{ c.current_hp }} / {{ c.max_hp }} HP · {{ row.pending }} XP pending</span>
+    </div>
+    <div class="inline-form">
+      <form method="post" action="{% url 'gm:adjust_hp' c.pk %}" class="inline-form">{% csrf_token %}
+        <label class="visually-hidden" for="hp-{{ c.pk }}">HP change</label>
+        <input id="hp-{{ c.pk }}" name="delta" type="number" value="-1" class="narrow-input">
+        <button class="button button-quiet">Change HP</button>
+      </form>
+      <form method="post" action="{% url 'gm:add_status' c.pk %}" class="inline-form">{% csrf_token %}
+        <label class="visually-hidden" for="st-{{ c.pk }}">Status</label>
+        <select id="st-{{ c.pk }}" name="definition">{% for d in status_definitions %}<option value="{{ d.pk }}">{{ d.name }}</option>{% endfor %}</select>
+        <input name="cause" placeholder="Cause" aria-label="Cause">
+        <button class="button button-quiet">Add status</button>
+      </form>
+    </div>
+    {% if row.statuses %}
+    <ul class="status-list">
+      {% for s in row.statuses %}
+      <li class="status status-{{ s.definition.severity }}">
+        <strong>{{ s.definition.name }}</strong>{% if s.treated %} <span class="tag">treated</span>{% endif %}
+        <span class="muted">from day {{ s.applied_day }}{% if s.expires_day %}, until day {{ s.expires_day }}{% endif %}</span>
+        <form method="post" action="{% url 'gm:status_action' s.pk %}" class="inline-form">{% csrf_token %}
+          <button class="link-button" name="action" value="treat">Treated</button>
+          <button class="link-button" name="action" value="remove">Remove</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endwith %}
+  {% empty %}<p class="empty">No player characters yet.</p>{% endfor %}
+</section>
+
+<section>
+  <h2>Quick rest</h2>
+  <p class="hint">A Poor shelter and a Poor meal for everyone: banks XP, recovers HP, runs infection and hunger, and advances the day. For real shelter, meals and a location, <a href="{% url 'scenes:new' %}">open a Rest scene</a>.</p>
+  <form method="post" action="{% url 'gm:rest' %}">{% csrf_token %}<button class="button">Quick rest and advance the day</button></form>
+</section>
+
+<section>
+  <h2>Pending XP entries</h2>
+  {% if pending_events %}
+  <ul class="xp-log">
+    {% for e in pending_events %}
+    <li>{{ e.character.name }}: +{{ e.amount }} {{ e.mastery.name }}{% if e.note %} ({{ e.note }}){% endif %}
+      <form method="post" action="{% url 'gm:void_xp' e.pk %}" class="inline-form">{% csrf_token %}<button class="link-button">Void</button></form></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">Nothing waiting.</p>{% endif %}
+</section>
+{% endblock %}

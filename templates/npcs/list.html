@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}NPCs · Mastery{% endblock %}
+{% block content %}
+<section class="gm-head">
+  <div>
+    <p class="crumbs"><a href="{% url 'gm:dashboard' %}">GM</a></p>
+    <h1>NPCs</h1>
+    <p class="lede">Generated NPCs start as drafts. Edit them, then approve to create a wiki entry.</p>
+  </div>
+  <a class="button" href="{% url 'npcs:generate' %}">Generate NPCs</a>
+</section>
+
+<section>
+  <h2>Drafts</h2>
+  {% include "npcs/_table.html" with profiles=drafts empty_text="No drafts. Generate a few to get started." %}
+</section>
+<section>
+  <h2>Approved</h2>
+  {% include "npcs/_table.html" with profiles=approved empty_text="Nothing approved yet." %}
+</section>
+{% endblock %}

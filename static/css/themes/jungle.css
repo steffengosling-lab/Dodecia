@@ -1,0 +1,31 @@
+/* Biome theme: jungle
+   Wet green heat: dense diagonal foliage and a humid glow.
+
+   Only variables live here. custom.css provides the layout and components, and loads
+   first. To tune a theme, change the palette or edit --atmosphere (a stack of CSS
+   background layers, top layer first). Keep text contrast at WCAG AA: the test suite
+   checks it against the palette and the "peak" colour below.
+   worst-case background: #28593e   (measured behind the reading column; run tools/measure_theme_contrast.py to refresh)
+*/
+
+:root[data-biome="jungle"] {
+  --ground: #0b2018;
+  --panel: #12311f;
+  --edge: #215738;
+  --text: #e3f3e6;
+  --muted: #b4d9bf;
+  --silver: #7fe0a4;
+  --gold: #e8d26a;
+  --blood: #f08282;
+  --ok: #6fdc96;
+  --ink: #04110b;
+  --scrim: 50%;
+  color-scheme: dark;
+  --atmosphere:
+    radial-gradient(40% 36% at 14% 6%, rgba(170,255,200,.16), transparent 70%),
+    repeating-linear-gradient(125deg, rgba(80,210,125,.11) 0 26px, transparent 26px 64px),
+    repeating-linear-gradient(55deg, rgba(20,100,60,.22) 0 18px, transparent 18px 70px),
+    linear-gradient(to top, rgba(2,12,7,.85), transparent 40%),
+    radial-gradient(120% 90% at 50% 0%, #15472c 0%, #0b2018 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.67  0 0 0 0 1.00  0 0 0 0 0.78  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

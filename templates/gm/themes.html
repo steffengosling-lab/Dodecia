@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Themes · Mastery{% endblock %}
+{% block content %}
+<section>
+  <p class="crumbs"><a href="{% url 'gm:dashboard' %}">GM</a></p>
+  <h1>Biome themes</h1>
+  <p class="lede">Each biome has a CSS file in <code>static/css/themes/</code> that sets its palette and background. Preview one here. This only changes your own view, and players keep seeing the biome they are in.</p>
+  <form method="post" class="inline-form">{% csrf_token %}
+    <button class="button button-quiet" name="theme" value="">Clear preview</button>
+  </form>
+  <ul class="entry-list">
+    {% for r in rows %}
+    <li>
+      <strong>{{ r.biome.name }}</strong> <span class="muted">{{ r.slug }}.css</span>
+      {% if r.available %}
+      <form method="post" class="inline-form">{% csrf_token %}<button class="link-button" name="theme" value="{{ r.slug }}">{% if previewing == r.slug %}Previewing{% else %}Preview{% endif %}</button></form>
+      {% else %}<span class="tag tag-warn">no theme file</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="hint">To add a theme, copy any file in <code>static/css/themes/</code>, rename it, change the <code>data-biome</code> name inside, and set the biome's Theme field in the admin if the names differ.</p>
+</section>
+{% endblock %}

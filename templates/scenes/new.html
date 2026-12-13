@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}New scene · Mastery{% endblock %}
+{% block content %}
+<section>
+  <p class="crumbs"><a href="{% url 'scenes:list' %}">Scenes</a></p>
+  <h1>New scene</h1>
+  <form method="post" class="stack wide">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+    <div class="field {% if field.name == 'participants' or field.name == 'hearty' %}checks{% endif %}">
+      {% if field.name == 'shelter' %}<h2>Rest scenes only</h2><p class="hint">Used when this scene closes and its type is Rest.</p>{% endif %}
+      {{ field.label_tag }}{{ field }}{{ field.errors }}
+    </div>
+    {% endfor %}
+    <button class="button">Open scene</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% load static %}<!doctype html>
+<html lang="en"{% if biome_theme %} data-biome="{{ biome_theme.slug }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Mastery{% endblock %}</title>
+  {# The custom stylesheet is the default for every page. Do not add a CSS framework here. #}
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+  {# Biome theme: only overrides variables from custom.css, so it is loaded after it. #}
+  {% if biome_theme %}<link rel="stylesheet" href="{% static 'css/themes/' %}{{ biome_theme.slug }}.css">{% endif %}
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="{% url 'home' %}">Mastery</a>
+  {% if user.is_authenticated %}
+  <nav class="tabs" aria-label="Main">
+    <a class="tab tab-character {% if request.resolver_match.app_name == 'characters' %}is-current{% endif %}" href="{% url 'characters:detail' %}">
+      My Character{% if active_character %}<span class="tab-name">{{ active_character.name }}</span>{% endif %}
+    </a>
+    <a class="tab {% if request.resolver_match.app_name == 'wiki' %}is-current{% endif %}" href="{% url 'wiki:list' %}">Wiki</a>
+    <a class="tab {% if request.resolver_match.app_name == 'journal' %}is-current{% endif %}" href="{% url 'journal:index' %}">Journal</a>
+    {% if user.is_staff %}<a class="tab {% if request.resolver_match.app_name == 'gm' %}is-current{% endif %}" href="{% url 'gm:dashboard' %}">GM</a>{% endif %}
+  </nav>
+  <details class="account">
+    <summary>{{ user.get_username }}</summary>
+    <div class="account-menu">
+      {% if my_characters|length > 1 %}
+      <p class="menu-label">Play as</p>
+      {% for c in my_characters %}
+      <form method="post" action="{% url 'accounts:switch' c.pk %}">{% csrf_token %}
+        <button class="link-button" {% if c == active_character %}aria-current="true"{% endif %}>{{ c.name }}</button>
+      </form>
+      {% endfor %}
+      {% endif %}
+      <a href="{% url 'accounts:new_character' %}">New character</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link-button">Log out</button></form>
+    </div>
+  </details>
+  {% endif %}
+  {% if biome_theme %}<span class="place" title="Current atmosphere">{{ biome_theme.label }}</span>{% endif %}
+</header>
+<main class="page">
+  {% if messages %}
+  <ul class="messages" role="status">
+    {% for message in messages %}<li class="message message-{{ message.level_tag }}">{{ message }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

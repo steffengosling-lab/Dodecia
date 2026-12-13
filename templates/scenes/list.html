@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Scenes · Mastery{% endblock %}
+{% block content %}
+<section class="gm-head">
+  <div>
+    <p class="crumbs"><a href="{% url 'gm:dashboard' %}">GM</a></p>
+    <h1>Scenes</h1>
+    <p class="lede">A scene is the unit where wounds are taken and infection is checked. Closing it runs the pipeline.</p>
+  </div>
+  <a class="button" href="{% url 'scenes:new' %}">New scene</a>
+</section>
+<section>
+  <h2>Open</h2>
+  {% for s in open_scenes %}
+  <p><a href="{% url 'scenes:detail' s.pk %}"><strong>{{ s.title }}</strong></a> <span class="tag">{{ s.get_scene_type_display }}</span>
+     <span class="muted">{{ s.environment_name }} · {{ s.infection_rating }}% infection</span>{% if s.lethal_stakes %} <span class="tag tag-warn">Lethal Stakes</span>{% endif %}</p>
+  {% empty %}<p class="empty">No open scenes.</p>{% endfor %}
+</section>
+<section>
+  <h2>Recently closed</h2>
+  {% for s in closed_scenes %}
+  <p><a href="{% url 'scenes:detail' s.pk %}">{{ s.title }}</a> <span class="tag">{{ s.get_scene_type_display }}</span> <span class="muted">day {{ s.day }}</span></p>
+  {% empty %}<p class="empty">Nothing yet.</p>{% endfor %}
+</section>
+{% endblock %}

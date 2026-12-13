@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ character.name }} · Mastery{% endblock %}
+{% block content %}
+<section class="sheet-head">
+  <div>
+    <h1>{{ character.name }}</h1>
+    <p class="lede">{% if character.occupation %}{{ character.occupation.name }}. {% endif %}{{ character.description }}</p>
+  </div>
+  <div class="vitals">
+    <div class="hp" role="img" aria-label="{{ character.current_hp }} of {{ character.max_hp }} hit points">
+      {% for i in hp_pips %}<span class="hp-pip {% if forloop.counter <= character.current_hp %}is-full{% endif %}"></span>{% endfor %}
+    </div>
+    <p class="hp-label">{{ character.current_hp }} / {{ character.max_hp }} HP <span class="state state-{{ character.state }}">{{ character.get_state_display }}</span></p>
+    <form class="search" method="get" action="{% url 'wiki:list' %}">
+      <label class="visually-hidden" for="q">Search the wiki</label>
+      <input id="q" name="q" type="search" placeholder="Search what you have discovered">
+      <button class="button button-quiet">Search</button>
+    </form>
+  </div>
+</section>
+
+<section>
+  <h2>Statuses</h2>
+  {% if statuses %}
+  <ul class="status-list">
+    {% for s in statuses %}
+    <li class="status status-{{ s.definition.severity }}">
+      <strong>{{ s.definition.name }}</strong>{% if s.treated %} <span class="tag">treated</span>{% endif %}
+      <span class="status-effect">{{ s.definition.effect }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">No active statuses. {{ character.name }} is in one piece.</p>{% endif %}
+</section>
+
+{% if wounds %}
+<section>
+  <h2>Wounds</h2>
+  <ul class="status-list">
+    {% for w in wounds %}
+    <li class="status {% if w.infected %}status-major{% elif w.is_treated %}{% else %}status-moderate{% endif %}">
+      <strong>{{ w.damage_type.name }} to the {{ w.zone }}</strong>
+      {% if w.infected %}<span class="tag tag-warn">infected</span>{% endif %}
+      <span class="status-effect">{% if w.treatments %}Treated: {{ w.treatments|join:", " }}.{% else %}Untreated. Wounds can become infected until treated.{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section>
+  <h2>Masteries</h2>
+  {% for label, group in mastery_groups %}
+  <h3>{{ label }}</h3>
+  <ul class="mastery-list">
+    {% for r in group %}
+    <li class="mastery-row">
+      <div class="mastery-name">{{ r.cm.mastery.name }}</div>
+      <div class="mastery-tier">
+        <span class="pips" aria-hidden="true">{% for p in r.pips %}<i class="pip is-on"></i>{% endfor %}{% for p in r.empty_pips %}<i class="pip"></i>{% endfor %}</span>
+        {{ r.cm.tier.name }} <span class="dice">{{ r.cm.tier.dice_label }}</span>
+        {% if r.reduced %}<span class="tag tag-warn">acts as {{ r.effective.name }}</span>{% endif %}
+      </div>
+      <div class="xp" title="{{ r.cm.current_xp }} XP{% if r.next_tier %}, next tier at {{ r.next_tier.xp_threshold }}{% endif %}">
+        <div class="xp-bar"><div class="xp-fill" style="width: {{ r.pct }}%"></div></div>
+        <span class="xp-text">{{ r.cm.current_xp }}{% if r.next_tier %} / {{ r.next_tier.xp_threshold }}{% endif %} XP{% if r.pending %} <span class="pending">+{{ r.pending }} pending</span>{% endif %}</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+</section>
+
+<section class="log-xp">
+  <h2>Log a roll</h2>
+  <p class="hint">Each roll earns 1 XP. A natural 12 or natural 1 earns 2. XP counts after your next Rest, and the GM can void an entry.</p>
+  <form method="post" action="{% url 'characters:add_xp' %}" class="inline-form">{% csrf_token %}
+    <label class="visually-hidden" for="xp-mastery">Mastery</label>
+    <select id="xp-mastery" name="mastery">
+      {% for r in rows %}<option value="{{ r.cm.mastery.pk }}">{{ r.cm.mastery.name }}</option>{% endfor %}
+    </select>
+    <label class="visually-hidden" for="xp-outcome">Roll</label>
+    <select id="xp-outcome" name="outcome">
+      {% for value, label in outcomes %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+    <input name="note" maxlength="200" placeholder="What happened (optional)" aria-label="Note">
+    <button class="button">Log roll</button>
+  </form>
+  {% if recent_xp %}
+  <ul class="xp-log">
+    {% for e in recent_xp %}
+    <li{% if e.voided %} class="is-voided"{% endif %}>+{{ e.amount }} {{ e.mastery.name }}{% if e.note %}: {{ e.note }}{% endif %}
+      <span class="muted">{% if e.voided %}voided{% elif e.consolidated_at %}banked{% else %}pending{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

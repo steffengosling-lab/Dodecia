@@ -1,0 +1,30 @@
+/* Biome theme: sewer
+   Damp tunnels: slimed brick, drip streaks and a sour green glow from below.
+
+   Only variables live here. custom.css provides the layout and components, and loads
+   first. To tune a theme, change the palette or edit --atmosphere (a stack of CSS
+   background layers, top layer first). Keep text contrast at WCAG AA: the test suite
+   checks it against the palette and the "peak" colour below.
+   worst-case background: #254735   (measured behind the reading column; run tools/measure_theme_contrast.py to refresh)
+*/
+
+:root[data-biome="sewer"] {
+  --ground: #0f1d1b;
+  --panel: #172b28;
+  --edge: #2a4d46;
+  --text: #e0efe9;
+  --muted: #97bdb2;
+  --silver: #8fd9bd;
+  --gold: #cfd36a;
+  --blood: #ea8077;
+  --ok: #7ed6a8;
+  --ink: #060f0d;
+  --scrim: 50%;
+  color-scheme: dark;
+  --atmosphere:
+    linear-gradient(to top, rgba(120,230,150,.22), transparent 26%),
+    repeating-linear-gradient(90deg, rgba(140,230,200,.045) 0 1px, transparent 1px 53px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='64' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='rgba(0,0,0,.38)' stroke-width='2'%3E%3Cpath d='M0 0 H128 M0 32.0 H128 M0 64 H128'/%3E%3Cpath d='M64.0 0 V32.0 M0 32.0 V64 M128 32.0 V64'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 128px 64px repeat,
+    radial-gradient(120% 100% at 50% 0%, #1c3a36 0%, #0f1d1b 75%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.59  0 0 0 0 0.90  0 0 0 0 0.78  0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

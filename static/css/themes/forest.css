@@ -1,0 +1,30 @@
+/* Biome theme: forest
+   Deep woodland: a green canopy, shafts of light and pines at the horizon.
+
+   Only variables live here. custom.css provides the layout and components, and loads
+   first. To tune a theme, change the palette or edit --atmosphere (a stack of CSS
+   background layers, top layer first). Keep text contrast at WCAG AA: the test suite
+   checks it against the palette and the "peak" colour below.
+   worst-case background: #314130   (measured behind the reading column; run tools/measure_theme_contrast.py to refresh)
+*/
+
+:root[data-biome="forest"] {
+  --ground: #0f1d16;
+  --panel: #172a20;
+  --edge: #2a4735;
+  --text: #e6efe3;
+  --muted: #a3baa8;
+  --silver: #a8d5a0;
+  --gold: #d9c26a;
+  --blood: #e5798a;
+  --ok: #88c999;
+  --ink: #070f0b;
+  --scrim: 50%;
+  color-scheme: dark;
+  --atmosphere:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' preserveAspectRatio='xMinYMax meet'%3E%3Cg fill='rgba(7,18,12,.6)'%3E%3Cpolygon points='0,200 22,70 44,200'/%3E%3Cpolygon points='40,200 62,70 84,200'/%3E%3Cpolygon points='80,200 102,70 124,200'/%3E%3Cpolygon points='120,200 142,70 164,200'/%3E%3Cpolygon points='160,200 182,70 204,200'/%3E%3Cpolygon points='200,200 222,70 244,200'/%3E%3Cpolygon points='240,200 262,70 284,200'/%3E%3Cpolygon points='280,200 302,70 324,200'/%3E%3C/g%3E%3Cg fill='rgba(3,9,6,.95)'%3E%3Cpolygon points='15,200 45,30 75,200'/%3E%3Cpolygon points='23,120 45,60 67,120' /%3E%3Cpolygon points='85,200 115,30 145,200'/%3E%3Cpolygon points='93,120 115,60 137,120' /%3E%3Cpolygon points='155,200 185,30 215,200'/%3E%3Cpolygon points='163,120 185,60 207,120' /%3E%3Cpolygon points='225,200 255,30 285,200'/%3E%3Cpolygon points='233,120 255,60 277,120' /%3E%3Cpolygon points='295,200 325,30 355,200'/%3E%3Cpolygon points='303,120 325,60 347,120' /%3E%3C/g%3E%3C/svg%3E") left bottom / auto 44vh repeat-x,
+    radial-gradient(90% 34% at 50% 100%, rgba(150,205,120,.30), transparent 72%),
+    conic-gradient(from 160deg at 80% -12%, rgba(214,240,170,.17), transparent 10deg, rgba(214,240,170,.11) 19deg, transparent 32deg, rgba(214,240,170,.08) 44deg, transparent 60deg),
+    radial-gradient(120% 80% at 50% 0%, #1f3d2a 0%, #0f1d16 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.78  0 0 0 0 1.00  0 0 0 0 0.78  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

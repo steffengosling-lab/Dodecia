@@ -1,0 +1,87 @@
+"""Character creation, XP logging and consolidation, effective tiers."""
+from collections import defaultdict
+
+from django.db import transaction
+from django.utils import timezone
+
+from rules.models import Mastery, Tier
+from rules.services import tier_for_xp, validate_point_buy
+
+from .models import Character, CharacterMastery, Party, PlayerProfile, XPEvent
+
+
+class PointBuyError(ValueError):
+    pass
+
+
+@transaction.atomic
+def create_character(owner, name, description="", occupation=None, tiers_by_slug=None):
+    """Create a player character with all masteries. `tiers_by_slug` maps a mastery
+    slug to a Tier; anything missing starts at Beginner. Validates the 25-point buy."""
+    tiers = list(Tier.objects.all())
+    beginner = min(tiers, key=lambda t: t.order)
+    masteries = list(Mastery.objects.all())
+    chosen = {m.slug: (tiers_by_slug or {}).get(m.slug, beginner) for m in masteries}
+    errors = validate_point_buy(chosen.values())
+    if errors:
+        raise PointBuyError(" ".join(errors))
+
+    character = Character.objects.create(
+        name=name, description=description, occupation=occupation, party=Party.default()
+    )
+    PlayerProfile.objects.create(character=character, owner=owner)
+    CharacterMastery.objects.bulk_create(
+        CharacterMastery(
+            character=character, mastery=m, tier=chosen[m.slug],
+            current_xp=chosen[m.slug].xp_threshold, lifetime_xp=chosen[m.slug].xp_threshold,
+        )
+        for m in masteries
+    )
+    return character
+
+
+def log_xp(character, mastery, outcome, user, note=""):
+    return XPEvent.objects.create(
+        character=character, mastery=mastery, outcome=outcome,
+        amount=XPEvent.amount_for(outcome), logged_by=user, note=note,
+    )
+
+
+def pending_xp(character):
+    """{mastery_id: pending XP} for events not yet consolidated or voided."""
+    pending = defaultdict(int)
+    for event in character.xp_events.filter(consolidated_at__isnull=True, voided=False):
+        pending[event.mastery_id] += event.amount
+    return dict(pending)
+
+
+@transaction.atomic
+def consolidate_xp(character):
+    """Called at Rest. Adds pending XP to each mastery and promotes tiers that cross a
+    threshold. Tiers never go down. Returns a list of (mastery, old tier, new tier)."""
+    tiers = list(Tier.objects.all())
+    promotions = []
+    pending = pending_xp(character)
+    for cm in character.masteries.select_related("mastery", "tier"):
+        gained = pending.get(cm.mastery_id, 0)
+        if not gained:
+            continue
+        cm.current_xp += gained
+        cm.lifetime_xp += gained
+        new_tier = tier_for_xp(cm.current_xp, tiers)
+        if new_tier.order > cm.tier.order:
+            promotions.append((cm.mastery, cm.tier, new_tier))
+            cm.tier = new_tier
+        cm.save()
+    character.xp_events.filter(consolidated_at__isnull=True, voided=False).update(consolidated_at=timezone.now())
+    return promotions
+
+
+def effective_tier_order(character_mastery, active_statuses):
+    """Tier order after status penalties. Stored XP and tier are never changed."""
+    penalty = 0
+    for status in active_statuses:
+        scope = status.definition.penalty_scope
+        if scope == "all" or (scope == "physical" and character_mastery.mastery.is_physical):
+            penalty += status.tier_penalty
+    return max(0, character_mastery.tier.order - penalty)

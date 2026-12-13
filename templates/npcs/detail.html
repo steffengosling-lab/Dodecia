@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ character.name }} · NPC{% endblock %}
+{% block content %}
+<section class="gm-head">
+  <div>
+    <p class="crumbs"><a href="{% url 'npcs:list' %}">NPCs</a></p>
+    <h1>{{ character.name }}</h1>
+    <p class="lede">{{ profile.seniority }} {{ profile.role|lower }}. {{ profile.get_disposition_display }}. {% if profile.approved %}Approved.{% else %}Draft.{% endif %}</p>
+  </div>
+  <div class="inline-form">
+    {% if not profile.approved %}
+    <form method="post" action="{% url 'npcs:approve' profile.pk %}">{% csrf_token %}<button class="button">Approve and create wiki entry</button></form>
+    {% elif profile.entry %}
+    <a class="button button-quiet" href="{% url 'admin:wiki_entry_change' profile.entry.pk %}">Edit wiki entry</a>
+    <a class="button button-quiet" href="{% url 'gm:discoveries' %}">Grant discovery</a>
+    {% endif %}
+    <form method="post" action="{% url 'npcs:discard' profile.pk %}" onsubmit="return confirm('Discard this NPC?');">{% csrf_token %}<button class="button button-quiet">Discard</button></form>
+  </div>
+</section>
+
+<section>
+  <h2>Passive defences</h2>
+  <p class="hint">NPCs never roll. A player rolls against these numbers. {{ untrained_count }} other masteries default to DC 6.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mastery</th><th>Tier</th><th class="num">DC</th></tr></thead>
+      <tbody>
+      {% for d in trained %}
+      <tr><th scope="row">{{ d.mastery.name }}</th><td>{{ d.tier.name }}</td><td class="num">{{ d.dc }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="muted">Untrained in everything. Every roll against them is DC 6.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Edit</h2>
+  <form method="post" class="stack wide">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    <button class="button">Save changes</button>
+  </form>
+</section>
+{% endblock %}

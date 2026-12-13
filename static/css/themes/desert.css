@@ -1,0 +1,29 @@
+/* Biome theme: desert
+   Sun-bleached sand: a hot sun, haze and layered dunes. A light theme.
+
+   Only variables live here. custom.css provides the layout and components, and loads
+   first. To tune a theme, change the palette or edit --atmosphere (a stack of CSS
+   background layers, top layer first). Keep text contrast at WCAG AA: the test suite
+   checks it against the palette and the "peak" colour below.
+   worst-case background: #e2ba76   (measured behind the reading column; run tools/measure_theme_contrast.py to refresh)
+*/
+
+:root[data-biome="desert"] {
+  --ground: #efe0bf;
+  --panel: #f8eed6;
+  --edge: #cbb585;
+  --text: #2b2112;
+  --muted: #483817;
+  --silver: #6a3308;
+  --gold: #74540a;
+  --blood: #a3261f;
+  --ok: #386229;
+  --ink: #3a2c14;
+  --scrim: 64%;
+  color-scheme: light;
+  --atmosphere:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath fill='rgba(242,212,150,.8)' d='M0 300 L0 170 Q200 90 420 160 T800 150 T1200 130 L1200 300Z'/%3E%3Cpath fill='rgba(236,198,128,.85)' d='M0 300 L0 225 Q250 150 500 215 T950 205 T1200 190 L1200 300Z'/%3E%3Cpath fill='rgba(224,184,116,.9)' d='M0 300 L0 268 Q300 225 600 262 T1200 250 L1200 300Z'/%3E%3C/svg%3E") bottom / 100% 42vh no-repeat,
+    radial-gradient(38% 30% at 82% 9%, rgba(255,222,140,.85), rgba(255,210,120,0) 70%),
+    linear-gradient(to bottom, #f6d89b 0%, #efe0bf 60%, #e6cf9f 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.47  0 0 0 0 0.31  0 0 0 0 0.12  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

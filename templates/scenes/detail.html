@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ scene.title }} · Mastery{% endblock %}
+{% block content %}
+<section class="gm-head">
+  <div>
+    <p class="crumbs"><a href="{% url 'scenes:list' %}">Scenes</a></p>
+    <h1>{{ scene.title }}</h1>
+    <p class="lede">{{ scene.get_scene_type_display }} on day {{ scene.day }}. {{ scene.environment_name }}: {{ scene.infection_rating }}% infection, rest {{ scene.rest_modifier|stringformat:"+d" }}.
+      {% if scene.lethal_stakes %}<span class="tag tag-warn">Lethal Stakes</span>{% endif %}
+      {% if not scene.is_open %}<span class="tag">Closed</span>{% endif %}</p>
+  </div>
+</section>
+
+<section>
+  <h2>Participants</h2>
+  {% for c in participants %}
+  <p>{{ c.name }} <span class="muted">{{ c.current_hp }} / {{ c.max_hp }} HP</span> <span class="state state-{{ c.state }}">{{ c.get_state_display }}</span></p>
+  {% endfor %}
+</section>
+
+{% if scene.is_open %}
+<section>
+  <h2>Record a wound</h2>
+  <form method="post" action="{% url 'scenes:add_wound' scene.pk %}" class="stack wide">{% csrf_token %}
+    {{ wound_form.non_field_errors }}
+    {% for field in wound_form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    <button class="button">Record wound</button>
+  </form>
+</section>
+{% endif %}
+
+<section>
+  <h2>Wounds</h2>
+  {% if wounds %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Who</th><th>Wound</th><th class="num">HP lost</th><th>Treatment</th><th class="num">Infection</th><th></th></tr></thead>
+    <tbody>
+    {% for w in wounds %}
+    <tr>
+      <th scope="row">{{ w.character.name }}</th>
+      <td>{{ w.damage_type.name }} to the {{ w.zone }}{% if w.major %} <span class="tag tag-warn">major</span>{% endif %}{% if w.wound_flag != "none" %} <span class="tag tag-warn">{{ w.get_wound_flag_display }}</span>{% endif %}</td>
+      <td class="num">{{ w.damage }}</td>
+      <td>{% for t in w.treatments %}{{ t }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">untreated</span>{% endfor %}</td>
+      <td class="num">{% if w.infected %}<span class="tag tag-warn">infected</span>{% else %}{{ w.chance_now }}%{% endif %}</td>
+      <td>{% if w.open %}
+        <form method="post" action="{% url 'scenes:wound_treat' w.pk %}" class="inline-form">{% csrf_token %}
+          <button class="link-button" name="kind" value="bandaged">Bandage</button>
+          <button class="link-button" name="kind" value="first_aid">First Aid</button>
+          <button class="link-button" name="kind" value="poultice">Poultice</button>
+        </form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="hint">Infection is one d100 roll per wound when the scene closes. Treatment before then lowers the chance.</p>
+  {% else %}<p class="empty">No wounds in this scene.</p>{% endif %}
+</section>
+
+{% if events %}
+<section>
+  <h2>Last Breath</h2>
+  {% for e in events %}
+  <div class="gm-card">
+    <div class="gm-card-head"><h3>{{ e.character.name }}</h3><span class="muted">{{ e.cause }} · {{ e.get_outcome_display }} · {{ e.attempts }} attempt{{ e.attempts|pluralize }}</span></div>
+    {% if e.outcome == "pending" and scene.is_open %}
+    <form method="post" action="{% url 'scenes:last_breath' e.pk %}" class="inline-form">{% csrf_token %}
+      <input name="trauma_note" placeholder="Lasting injury if stabilised (e.g. damaged knee)" aria-label="Lasting injury">
+      <button class="button button-quiet" name="result" value="success">First Aid DC 12: success</button>
+      <button class="button button-quiet" name="result" value="fail">Failed</button>
+    </form>
+    {% elif e.trauma_note %}<p class="hint">Lasting injury: {{ e.trauma_note }}</p>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if checks %}
+<section>
+  <h2>Infection rolls</h2>
+  <ul class="xp-log">
+    {% for c in checks %}<li>{{ c.wound.character.name }}, {{ c.wound.damage_type.name }} to the {{ c.wound.zone }}: d100 {{ c.roll }} vs {{ c.chance }}%
+      <span class="muted">{% if c.infected %}infected{% else %}clear{% endif %}</span></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if scene.is_open %}
+<section>
+  <h2>Close scene</h2>
+  <p class="hint">Rolls infection for each new wound, ticks bleeding and poison, clears Winded, resolves Last Breath{% if scene.scene_type == "rest" %}, and runs the Rest: recovery, hunger, infection progression, XP and the new day{% endif %}.</p>
+  <form method="post" action="{% url 'scenes:close' scene.pk %}" class="stack">{% csrf_token %}
+    {% if pending_events %}
+    <fieldset class="mastery-group"><legend>Untreated Last Breath dies at scene end. Tick Mercy to spare someone.</legend>
+      {% for e in pending_events %}<label><input type="checkbox" name="mercy" value="{{ e.character.pk }}" style="width:auto"> Mercy for {{ e.character.name }}</label>{% endfor %}
+    </fieldset>
+    {% endif %}
+    <button class="button">Close scene</button>
+  </form>
+</section>
+{% elif scene.report %}
+<section>
+  <h2>What happened at close</h2>
+  <ul class="xp-log">{% for line in scene.report.splitlines %}<li>{{ line }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}
