@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load wiki_extras %}
+{% block title %}{{ entry.title }} · Mastery{% endblock %}
+{% block content %}
+<article class="entry">
+  <p class="crumbs"><a href="{% url 'wiki:list' %}">Wiki</a></p>
+  <h1>{{ entry.title }}</h1>
+  <p class="meta"><span class="tag">{{ entry.get_kind_display }}</span> <span class="tag tag-level-{{ level }}">{{ level_label }}</span></p>
+  {% if entry.teaser %}<p class="lede">{{ entry.teaser }}</p>{% endif %}
+
+  {% if location and studied %}
+  <dl class="stats">
+    <div><dt>Terrain</dt><dd>{{ location.biome.name }}</dd></div>
+    <div><dt>Infection risk</dt><dd>{{ location.infection_rating }}%</dd></div>
+    <div><dt>Rest modifier</dt><dd>{{ location.rest_modifier }}</dd></div>
+    <div><dt>Travel</dt><dd>{{ location.biome.travel_difficulty }}</dd></div>
+  </dl>
+  {% endif %}
+
+  {% if monster and level >= 2 %}
+  <dl class="stats">
+    <div><dt>Danger</dt><dd>{{ monster.danger_rating }} of 5</dd></div>
+    {% if habitat %}<div><dt>Found in</dt><dd>{{ habitat|join:", " }}</dd></div>{% endif %}
+    {% if studied %}
+    <div><dt>Attack Value</dt><dd>{{ monster.attack_value }}</dd></div>
+    <div><dt>HP</dt><dd>{{ monster.hp }}</dd></div>
+    <div><dt>Guard H / B / L</dt><dd>{{ monster.guard_head }} / {{ monster.guard_body }} / {{ monster.guard_legs }}</dd></div>
+    <div><dt>Damage</dt><dd>{{ monster.damage_modifier|stringformat:"+d" }} {{ monster.damage_type.name }}</dd></div>
+    {% if monster.weakness %}<div><dt>Weakness</dt><dd>{{ monster.weakness }}</dd></div>{% endif %}
+    {% endif %}
+  </dl>
+  {% endif %}
+
+  {% for s in sections %}
+  <section class="entry-section">
+    {% if s.heading %}<h2>{{ s.heading }}</h2>{% endif %}
+    {% wiki_body s.body links %}
+  </section>
+  {% endfor %}
+
+  {% if locked_count %}
+  <section class="entry-section locked" aria-label="Not yet discovered">
+    {% for i in locked_range %}<div class="redaction-bar"></div>{% endfor %}
+    <p class="hint">There is more to learn here. Keep exploring.</p>
+  </section>
+  {% endif %}
+  {% if level == 1 and not sections and not locked_count %}<p class="empty">You have only heard rumours.</p>{% endif %}
+</article>
+{% endblock %}

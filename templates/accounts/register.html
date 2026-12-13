@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create your character · Mastery{% endblock %}
+{% block content %}
+<section>
+  <h1>Create your character</h1>
+  <form method="post" class="stack wide" id="character-form">{% csrf_token %}
+    <h2>Your account</h2>
+    {{ user_form.non_field_errors }}
+    <div class="field">{{ user_form.username.label_tag }}{{ user_form.username }}{{ user_form.username.errors }}</div>
+    <div class="field">{{ user_form.password1.label_tag }}{{ user_form.password1 }}{{ user_form.password1.errors }}</div>
+    <div class="field">{{ user_form.password2.label_tag }}{{ user_form.password2 }}{{ user_form.password2.errors }}</div>
+    <h2>Your character</h2>
+    {% include "accounts/_character_fields.html" %}
+    <button class="button" id="submit-character">Create character</button>
+  </form>
+  <p class="aside">Already have an account? <a href="{% url 'accounts:login' %}">Log in.</a></p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/pointbuy.js' %}"></script>{% endblock %}

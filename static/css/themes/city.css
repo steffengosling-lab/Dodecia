@@ -1,0 +1,30 @@
+/* Biome theme: city
+   Dusk over rooftops: lamplight on a dark violet-slate sky.
+
+   Only variables live here. custom.css provides the layout and components, and loads
+   first. To tune a theme, change the palette or edit --atmosphere (a stack of CSS
+   background layers, top layer first). Keep text contrast at WCAG AA: the test suite
+   checks it against the palette and the "peak" colour below.
+   worst-case background: #323455   (measured behind the reading column; run tools/measure_theme_contrast.py to refresh)
+*/
+
+:root[data-biome="city"] {
+  --ground: #1a1b26;
+  --panel: #252738;
+  --edge: #3f4263;
+  --text: #ebe9f2;
+  --muted: #bdbbd6;
+  --silver: #b3b9ec;
+  --gold: #f0c070;
+  --blood: #ea7a8e;
+  --ok: #8cc9a6;
+  --ink: #0c0c14;
+  --scrim: 56%;
+  color-scheme: dark;
+  --atmosphere:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 708 240' preserveAspectRatio='xMinYMax meet'%3E%3Cg fill='rgba(9,9,16,.95)'%3E%3Crect x='0' y='150' width='42' height='90'/%3E%3Cpolygon points='0,150 21.0,126 42,150'/%3E%3Crect x='46' y='100' width='53' height='140'/%3E%3Crect x='103' y='170' width='64' height='70'/%3E%3Crect x='171' y='70' width='45' height='170'/%3E%3Cpolygon points='171,70 193.5,46 216,70'/%3E%3Crect x='220' y='130' width='56' height='110'/%3E%3Crect x='280' y='180' width='67' height='60'/%3E%3Crect x='351' y='90' width='48' height='150'/%3E%3Cpolygon points='351,90 375.0,66 399,90'/%3E%3Crect x='403' y='140' width='59' height='100'/%3E%3Crect x='466' y='110' width='70' height='130'/%3E%3Crect x='540' y='160' width='51' height='80'/%3E%3Cpolygon points='540,160 565.5,136 591,160'/%3E%3Crect x='595' y='80' width='62' height='160'/%3E%3Crect x='661' y='145' width='43' height='95'/%3E%3C/g%3E%3Cg fill='rgba(255,200,115,.38)'%3E%3Crect x='8' y='164' width='6' height='9'/%3E%3Crect x='8' y='190' width='6' height='9'/%3E%3Crect x='54' y='140' width='6' height='9'/%3E%3Crect x='83' y='145' width='6' height='9'/%3E%3Crect x='54' y='166' width='6' height='9'/%3E%3Crect x='83' y='171' width='6' height='9'/%3E%3Crect x='54' y='218' width='6' height='9'/%3E%3Crect x='83' y='223' width='6' height='9'/%3E%3Crect x='111' y='184' width='6' height='9'/%3E%3Crect x='151' y='189' width='6' height='9'/%3E%3Crect x='179' y='110' width='6' height='9'/%3E%3Crect x='179' y='136' width='6' height='9'/%3E%3Crect x='179' y='188' width='6' height='9'/%3E%3Crect x='179' y='214' width='6' height='9'/%3E%3Crect x='228' y='170' width='6' height='9'/%3E%3Crect x='260' y='175' width='6' height='9'/%3E%3Crect x='228' y='196' width='6' height='9'/%3E%3Crect x='260' y='201' width='6' height='9'/%3E%3Crect x='288' y='194' width='6' height='9'/%3E%3Crect x='331' y='199' width='6' height='9'/%3E%3Crect x='288' y='220' width='6' height='9'/%3E%3Crect x='331' y='225' width='6' height='9'/%3E%3Crect x='359' y='104' width='6' height='9'/%3E%3Crect x='359' y='130' width='6' height='9'/%3E%3Crect x='359' y='182' width='6' height='9'/%3E%3Crect x='359' y='208' width='6' height='9'/%3E%3Crect x='411' y='154' width='6' height='9'/%3E%3Crect x='446' y='159' width='6' height='9'/%3E%3Crect x='411' y='206' width='6' height='9'/%3E%3Crect x='446' y='211' width='6' height='9'/%3E%3Crect x='474' y='124' width='6' height='9'/%3E%3Crect x='520' y='129' width='6' height='9'/%3E%3Crect x='474' y='176' width='6' height='9'/%3E%3Crect x='520' y='181' width='6' height='9'/%3E%3Crect x='474' y='202' width='6' height='9'/%3E%3Crect x='520' y='207' width='6' height='9'/%3E%3Crect x='548' y='200' width='6' height='9'/%3E%3Crect x='548' y='226' width='6' height='9'/%3E%3Crect x='603' y='94' width='6' height='9'/%3E%3Crect x='641' y='99' width='6' height='9'/%3E%3Crect x='603' y='146' width='6' height='9'/%3E%3Crect x='641' y='151' width='6' height='9'/%3E%3Crect x='603' y='172' width='6' height='9'/%3E%3Crect x='641' y='177' width='6' height='9'/%3E%3Crect x='603' y='224' width='6' height='9'/%3E%3Crect x='641' y='229' width='6' height='9'/%3E%3Crect x='669' y='185' width='6' height='9'/%3E%3Crect x='669' y='211' width='6' height='9'/%3E%3C/g%3E%3C/svg%3E") left bottom / auto 34vh repeat-x,
+    radial-gradient(18% 14% at 22% 70%, rgba(255,190,100,.16), transparent 70%),
+    radial-gradient(20% 16% at 70% 62%, rgba(255,190,100,.12), transparent 70%),
+    linear-gradient(to bottom, #34365a 0%, #232538 55%, #1a1b26 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.82  0 0 0 0 0.78  0 0 0 0 1.00  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

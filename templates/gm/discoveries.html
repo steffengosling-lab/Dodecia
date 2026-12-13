@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Discoveries · Mastery{% endblock %}
+{% block content %}
+<section>
+  <p class="crumbs"><a href="{% url 'gm:dashboard' %}">GM</a></p>
+  <h1>Discoveries</h1>
+  <p class="lede">Grant knowledge to the whole party, or to one character as bespoke information. Granting again never lowers a level.</p>
+  <form method="post" class="stack wide">{% csrf_token %}
+    <div class="field"><label for="entry">Entry</label>
+      <select id="entry" name="entry">{% for e in entries %}<option value="{{ e.pk }}">{{ e.title }} ({{ e.get_kind_display }})</option>{% endfor %}</select></div>
+    <div class="field"><label for="level">Level</label>
+      <select id="level" name="level">{% for value, label in levels %}<option value="{{ value }}" {% if value == 2 %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="target">Who learns it</label>
+      <select id="target" name="target"><option value="party">The whole party</option>
+        {% for c in characters %}<option value="{{ c.pk }}">Only {{ c.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="source">Source</label><input id="source" name="source" value="GM grant"></div>
+    <button class="button">Grant</button>
+  </form>
+</section>
+<section>
+  <h2>Granted so far</h2>
+  {% if granted %}
+  <ul class="entry-list">
+    {% for d in granted %}
+    <li>{{ d.entry.title }} <span class="tag tag-level-{{ d.level }}">{{ d.get_level_display }}</span>
+      <span class="muted">{% if d.party %}party{% else %}only {{ d.character.name }}{% endif %}</span>
+      <form method="post" action="{% url 'gm:revoke_discovery' d.pk %}" class="inline-form">{% csrf_token %}<button class="link-button">Revoke</button></form></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">Nothing granted yet. Create entries in the admin, then grant them here.</p>{% endif %}
+</section>
+{% endblock %}

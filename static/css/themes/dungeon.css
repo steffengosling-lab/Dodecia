@@ -1,0 +1,31 @@
+/* Biome theme: dungeon
+   Torchlit stone: masonry, flickering warm glow at the edges and heavy shadow.
+
+   Only variables live here. custom.css provides the layout and components, and loads
+   first. To tune a theme, change the palette or edit --atmosphere (a stack of CSS
+   background layers, top layer first). Keep text contrast at WCAG AA: the test suite
+   checks it against the palette and the "peak" colour below.
+   worst-case background: #48301c   (measured behind the reading column; run tools/measure_theme_contrast.py to refresh)
+*/
+
+:root[data-biome="dungeon"] {
+  --ground: #14110f;
+  --panel: #211c18;
+  --edge: #3d332b;
+  --text: #efe6dc;
+  --muted: #b4a595;
+  --silver: #e2a762;
+  --gold: #f0c870;
+  --blood: #ef7664;
+  --ok: #9ac48a;
+  --ink: #080605;
+  --scrim: 50%;
+  color-scheme: dark;
+  --atmosphere:
+    radial-gradient(130% 110% at 50% 45%, transparent 35%, rgba(0,0,0,.7) 100%),
+    radial-gradient(22% 28% at 8% 30%, rgba(255,150,60,.22), transparent 70%),
+    radial-gradient(22% 28% at 92% 30%, rgba(255,150,60,.20), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='64' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='rgba(0,0,0,.45)' stroke-width='2'%3E%3Cpath d='M0 0 H128 M0 32.0 H128 M0 64 H128'/%3E%3Cpath d='M64.0 0 V32.0 M0 32.0 V64 M128 32.0 V64'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 128px 64px repeat,
+    linear-gradient(#241e19, #14110f),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1.00  0 0 0 0 0.86  0 0 0 0 0.71  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

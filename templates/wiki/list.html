@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Wiki · Mastery{% endblock %}
+{% block content %}
+<section>
+  <h1>Wiki</h1>
+  <p class="lede">Everything {{ active_character.name }} and the party have discovered so far: {{ discovered_total }} entr{{ discovered_total|pluralize:"y,ies" }}.</p>
+  <form method="get" class="inline-form">
+    <label class="visually-hidden" for="q">Search</label>
+    <input id="q" type="search" name="q" value="{{ query }}" placeholder="Search names and summaries">
+    <label class="visually-hidden" for="kind">Type</label>
+    <select id="kind" name="kind">
+      <option value="">All types</option>
+      {% for value, label in kinds %}<option value="{{ value }}" {% if value == kind %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="button">Search</button>
+  </form>
+  {% if entries %}
+  <ul class="entry-list">
+    {% for e in entries %}
+    <li>
+      <a href="{% url 'wiki:detail' e.slug %}">{{ e.title }}</a>
+      <span class="tag">{{ e.get_kind_display }}</span>
+      <span class="tag tag-level-{{ e.level }}">{% if e.level == 1 %}Rumour{% elif e.level == 2 %}Known{% else %}Studied{% endif %}</span>
+      {% if e.teaser %}<p class="teaser">{{ e.teaser }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">{% if query or kind %}Nothing you have discovered matches that.{% else %}You have not discovered anything yet. Explore, and entries will appear here.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Encounter · Mastery{% endblock %}
+{% block content %}
+<section>
+  <p class="crumbs"><a href="{% url 'bestiary:list' %}">Monsters</a></p>
+  <h1>Roll an encounter</h1>
+  <form method="post" class="inline-form">{% csrf_token %}
+    <div>{{ form.biome.label_tag }}{{ form.biome }}</div>
+    <div>{{ form.max_danger.label_tag }}{{ form.max_danger }}</div>
+    <button class="button">{% if result %}Roll again{% else %}Roll{% endif %}</button>
+  </form>
+  {{ form.errors }}
+</section>
+
+{% if empty %}
+<p class="empty">Nothing spawns in {{ biome.name }} at that danger level. Add spawns in the <a href="{% url 'admin:bestiary_monsterspawn_changelist' %}">admin</a>.</p>
+{% endif %}
+
+{% if result %}
+<section class="gm-card">
+  <div class="gm-card-head">
+    <h2 style="border:0;margin:0">{{ result.count }} × {{ result.monster.title }}</h2>
+    <span class="muted">in {{ biome.name }}</span>
+  </div>
+  <dl class="stats">
+    <div><dt>Attack Value</dt><dd>{{ result.monster.attack_value }}</dd></div>
+    <div><dt>HP each</dt><dd>{{ result.monster.hp }}</dd></div>
+    <div><dt>Guard H / B / L</dt><dd>{{ result.monster.guard_head }} / {{ result.monster.guard_body }} / {{ result.monster.guard_legs }}</dd></div>
+    <div><dt>Damage</dt><dd>{{ result.monster.damage_modifier|stringformat:"+d" }} {{ result.monster.damage_type.name }}</dd></div>
+    <div><dt>Danger</dt><dd>{{ result.monster.danger_rating }}</dd></div>
+  </dl>
+  <p>{{ result.monster.teaser }}</p>
+  {% if result.monster.weakness %}<p class="hint">Weakness: {{ result.monster.weakness }}</p>{% endif %}
+  <h3>Infection chance if it wounds a player here</h3>
+  <p class="hint">Rolled with a d100 at the end of the scene. This includes the biome, the wound zone and the creature's weapon{% if result.monster.wound_flag != "none" %} ({{ result.monster.get_wound_flag_display|lower }}){% endif %}.</p>
+  <dl class="stats">
+    <div><dt>Head</dt><dd>{{ result.infection_by_zone.head }}%</dd></div>
+    <div><dt>Body</dt><dd>{{ result.infection_by_zone.body }}%</dd></div>
+    <div><dt>Legs</dt><dd>{{ result.infection_by_zone.legs }}%</dd></div>
+  </dl>
+  {% if result.count > 1 %}<p class="hint">Each creature attacks separately with Attack Value {{ result.monster.attack_value }}. The player rolls a defence against each.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

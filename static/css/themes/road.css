@@ -1,0 +1,29 @@
+/* Biome theme: road
+   An open road to the horizon: dust, distance and converging ruts.
+
+   Only variables live here. custom.css provides the layout and components, and loads
+   first. To tune a theme, change the palette or edit --atmosphere (a stack of CSS
+   background layers, top layer first). Keep text contrast at WCAG AA: the test suite
+   checks it against the palette and the "peak" colour below.
+   worst-case background: #39373a   (measured behind the reading column; run tools/measure_theme_contrast.py to refresh)
+*/
+
+:root[data-biome="road"] {
+  --ground: #1f1c18;
+  --panel: #2c2823;
+  --edge: #4a433a;
+  --text: #ede7de;
+  --muted: #b0a698;
+  --silver: #d6bc8d;
+  --gold: #e3c06a;
+  --blood: #e68070;
+  --ok: #9fc48a;
+  --ink: #100e0c;
+  --scrim: 50%;
+  color-scheme: dark;
+  --atmosphere:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='rgba(30,27,22,.97)' d='M0 400 L0 140 Q300 110 600 140 T1200 130 L1200 400Z'/%3E%3Cpath fill='rgba(64,56,46,.95)' d='M470 130 L730 130 L1010 400 L190 400Z'/%3E%3Cpath stroke='rgba(30,27,22,.97)' stroke-width='4' stroke-dasharray='14 18' fill='none' d='M565 135 L520 400 M640 135 L690 400'/%3E%3C/svg%3E") bottom / 100% 58vh no-repeat,
+    radial-gradient(60% 18% at 50% 41%, rgba(235,205,150,.17), transparent 75%),
+    linear-gradient(to bottom, #3c3a3e 0%, #2a2724 48%, #1f1c18 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.90  0 0 0 0 0.82  0 0 0 0 0.67  0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

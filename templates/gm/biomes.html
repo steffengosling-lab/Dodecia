@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Biomes · Mastery{% endblock %}
+{% block content %}
+<section>
+  <p class="crumbs"><a href="{% url 'gm:dashboard' %}">GM</a></p>
+  <h1>Biomes</h1>
+  <p class="lede">What happens to someone who gets hurt or sleeps here.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Biome</th><th class="num">Infection</th><th class="num">Rest</th><th>Travel</th><th class="num">Danger</th><th>Creatures</th><th>Places</th></tr></thead>
+      <tbody>
+      {% for b in biomes %}
+      <tr>
+        <th scope="row">{{ b.name }}</th>
+        <td class="num">{{ b.infection_rating }}%</td>
+        <td class="num">{{ b.rest_modifier|stringformat:"+d" }}</td>
+        <td>{{ b.travel_difficulty }}</td>
+        <td class="num">{{ b.danger_rating }}</td>
+        <td>{% for s in b.spawns.all %}{{ s.monster.title }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">none</span>{% endfor %}</td>
+        <td>{% for l in b.locations.all %}{{ l.title }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">none yet</span>{% endfor %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Edit values in the <a href="{% url 'admin:world_biome_changelist' %}">admin</a>. Spawn tables are edited under Monsters in the admin. Herbs per biome arrive with alchemy.</p>
+</section>
+{% endblock %}

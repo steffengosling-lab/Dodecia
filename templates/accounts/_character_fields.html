@@ -1,0 +1,24 @@
+<div class="field">{{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}</div>
+<div class="field">{{ form.description.label_tag }}{{ form.description }}{{ form.description.errors }}</div>
+<div class="field">
+  <label for="{{ form.occupation.id_for_label }}">Job suggestion</label>
+  {{ form.occupation }}
+  <p class="hint">Picking a job fills in a suggested spread. You can change any tier afterwards.</p>
+</div>
+
+<div class="pointbuy" id="pointbuy">
+  <div class="pointbuy-summary" aria-live="polite">
+    <span><strong id="pb-spent">0</strong> of <strong id="pb-budget">25</strong> points spent</span>
+    <span id="pb-left" class="pb-left"></span>
+  </div>
+  {% for label, fields in form.grouped_fields %}
+  <fieldset class="mastery-group">
+    <legend>{{ label }}</legend>
+    {% for field in fields %}
+    <div class="mastery-pick">{{ field.label_tag }}{{ field }}</div>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  {{ form.non_field_errors }}
+</div>
+{{ form.preset_json|json_script:"pointbuy-data" }}

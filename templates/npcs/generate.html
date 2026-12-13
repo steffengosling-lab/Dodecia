@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Generate NPCs · Mastery{% endblock %}
+{% block content %}
+<section>
+  <p class="crumbs"><a href="{% url 'npcs:list' %}">NPCs</a></p>
+  <h1>Generate NPCs</h1>
+  <p class="lede">Each NPC gets a job, a level of experience, a speciality, a quirk and a disposition. Rolled tiers never go above Expert.</p>
+  <form method="post" class="stack wide">{% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="field">{{ form.occupation.label_tag }}{{ form.occupation }}{{ form.occupation.errors }}</div>
+    <div class="field">{{ form.count.label_tag }}{{ form.count }}{{ form.count.errors }}</div>
+    <div class="field">{{ form.location.label_tag }}{{ form.location }}{{ form.location.errors }}</div>
+    <div class="field">{{ form.culture.label_tag }}{{ form.culture }}{{ form.culture.errors }}</div>
+    <button class="button">Generate</button>
+  </form>
+</section>
+{% endblock %}

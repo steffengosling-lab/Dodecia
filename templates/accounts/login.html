@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Log in · Mastery{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Log in</h1>
+  <p class="lede">Use your account username, or the name of the character you want to play.</p>
+  <form method="post" class="stack">{% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="field">{{ form.username.label_tag }}{{ form.username }}{{ form.username.errors }}</div>
+    <div class="field">{{ form.password.label_tag }}{{ form.password }}{{ form.password.errors }}</div>
+    <button class="button">Log in</button>
+  </form>
+  <p class="aside">New here? <a href="{% url 'accounts:register' %}">Create an account and a character.</a></p>
+</section>
+{% endblock %}

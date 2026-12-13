@@ -1,0 +1,32 @@
+/* Biome theme: swamp
+   Brackish murk: drifting mist bands, a sick green glow and reeds.
+
+   Only variables live here. custom.css provides the layout and components, and loads
+   first. To tune a theme, change the palette or edit --atmosphere (a stack of CSS
+   background layers, top layer first). Keep text contrast at WCAG AA: the test suite
+   checks it against the palette and the "peak" colour below.
+   worst-case background: #363c23   (measured behind the reading column; run tools/measure_theme_contrast.py to refresh)
+*/
+
+:root[data-biome="swamp"] {
+  --ground: #171a10;
+  --panel: #232714;
+  --edge: #3d4220;
+  --text: #e8e8d4;
+  --muted: #b0af90;
+  --silver: #bccd7e;
+  --gold: #d8b45c;
+  --blood: #e47a6e;
+  --ok: #9cc477;
+  --ink: #0a0c06;
+  --scrim: 50%;
+  color-scheme: dark;
+  --atmosphere:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='xMinYMax meet'%3E%3Cpath d='M6 120 Q9 60 2 20' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='2' cy='18' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M19 120 Q22 60 19 27' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='19' cy='25' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M32 120 Q35 60 36 34' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='36' cy='32' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M45 120 Q48 60 41 41' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='41' cy='39' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M58 120 Q61 60 58 48' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='58' cy='46' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M71 120 Q74 60 75 25' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='75' cy='23' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M84 120 Q87 60 80 32' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='80' cy='30' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M97 120 Q100 60 97 39' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='97' cy='37' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M110 120 Q113 60 114 46' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='114' cy='44' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M123 120 Q126 60 119 23' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='119' cy='21' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M136 120 Q139 60 136 30' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='136' cy='28' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M149 120 Q152 60 153 37' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='153' cy='35' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M162 120 Q165 60 158 44' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='158' cy='42' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M175 120 Q178 60 175 21' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='175' cy='19' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Cpath d='M188 120 Q191 60 192 28' stroke='rgba(6,8,4,.95)' stroke-width='2.2' fill='none'/%3E%3Cellipse cx='192' cy='26' rx='2.2' ry='7' fill='rgba(6,8,4,.95)'/%3E%3Crect y='108' width='200' height='12' fill='rgba(6,8,4,.95)'/%3E%3C/svg%3E") left bottom / auto 32vh repeat-x,
+    radial-gradient(80% 26% at 50% 100%, rgba(170,200,80,.34), transparent 72%),
+    linear-gradient(to bottom, transparent 28%, rgba(196,206,140,.15) 40%, transparent 52%),
+    linear-gradient(to bottom, transparent 55%, rgba(196,206,140,.12) 66%, transparent 76%),
+    radial-gradient(60% 40% at 25% 72%, rgba(150,175,70,.20), transparent 70%),
+    radial-gradient(130% 90% at 50% 0%, #2d3418 0%, #171a10 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.86  0 0 0 0 0.90  0 0 0 0 0.63  0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
