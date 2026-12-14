@@ -15,7 +15,13 @@ def env_list(name, default=""):
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-me")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = ["dodecia.gosling-labs.co.uk", ".up.railway.app",],
+ALLOWED_HOSTS = [
+    "dodecia.gosling-labs.co.uk",
+    ".up.railway.app",
+]
+
+if DEBUG:
+    ALLOWED_HOSTS += ["localhost", "127.0.0.1", "[::1]"]
 CSRF_TRUSTED_ORIGINS = [
     "https://dodecia.gosling-labs.co.uk",
 ]
