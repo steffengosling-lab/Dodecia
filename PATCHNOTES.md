@@ -20,3 +20,5 @@
 - Armour bonus: the best equipped piece in a zone raises that zone's Guard and also reduces damage taken there (armour_bonus_for helper); character page and CLAUDE.md say so.
 
 - Quests: new Quest (a wiki entry with type, aim, provider, reward, status) and QuestNote models (wiki 0002). Players get a Quests tab with a board grouped Active/Available/Finished and a quest page with private notes; Rumour shows title and teaser only, and an undiscovered provider shows as Unknown. Quests can be added by patch (wiki.Quest) or in the admin; the GM reveals them like any entry.
+
+- Deploy: start command (`bash start.sh`) is now set on the Railway service itself; removed railway.toml (Config as Code is deprecated from 2027-01-01). If the service is ever rebuilt, set the start command again.
