@@ -1,0 +1,3 @@
+[deploy]
+startCommand = "bash start.sh"
+numReplicas = 1

@@ -101,3 +101,13 @@ class ImportContentTests(TestCase):
             self.assertTrue(Entry.objects.filter(slug="a").exists())
             self.run_cmd("--pending")
             self.assertEqual(PatchLog.objects.count(), 1)
+
+
+class SeedIfEmptyTests(TestCase):
+    def test_if_empty_seeds_once_and_never_overwrites(self):
+        from rules.models import Mastery
+        call_command("seed", "--if-empty", stdout=StringIO())
+        first = Mastery.objects.first()
+        Mastery.objects.filter(pk=first.pk).update(name="Edited")
+        call_command("seed", "--if-empty", stdout=StringIO())
+        self.assertTrue(Mastery.objects.filter(name="Edited").exists())
