@@ -72,6 +72,8 @@ BIOMES = [
     ("City", 5, 1, "Trivial", 1),
     ("Village", 10, 1, "Trivial", 1),
     ("Road", 10, 0, "Trivial", 2),
+    ("River", 20, 0, "Standard", 2),
+    ("Coastal", 10, 0, "Standard", 2),
     ("Forest", 15, 0, "Standard", 2),
     ("Mountain", 10, -1, "Challenging", 3),
     ("Desert", 10, -1, "Challenging", 3),

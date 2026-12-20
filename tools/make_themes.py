@@ -273,6 +273,35 @@ themes["corrupted-land"] = dict(
         f"{grain(.05, '240 170 255')}",
     ])
 
+# ---------------------------------------------------------------- river
+themes["river"] = dict(
+    note="Moving water: slate-blue flow lines, cool light on the bank and reeds at the edge.",
+    pal=dict(ground="#0f1b21", panel="#173039", edge="#2b4b58", text="#e4eff2", muted="#a8c2ca", silver="#9fd6e6",
+             gold="#d9c26a", blood="#e5798a", ok="#88c999", ink="#060f12"),
+    scrim="50%", peak="#28485a",
+    atmosphere=[
+        f"{reeds('rgba(5,14,16,.9)')} left bottom / auto 30vh repeat-x",
+        "radial-gradient(90% 28% at 50% 100%, rgba(120,200,225,.28), transparent 72%)",
+        "repeating-linear-gradient(172deg, transparent 0 46px, rgba(160,215,235,.07) 47px 49px)",
+        "linear-gradient(to bottom, transparent 30%, rgba(170,215,230,.12) 44%, transparent 58%)",
+        "radial-gradient(120% 80% at 50% 0%, #1c4150 0%, #0f1b21 72%)",
+        f"{grain(.05, '190 230 245')}",
+    ])
+
+# ---------------------------------------------------------------- coastal
+themes["coastal"] = dict(
+    note="Salt shore: a deep teal sea, pale light on the horizon and a band of sand.",
+    pal=dict(ground="#10202a", panel="#193542", edge="#2f5565", text="#e8f0f2", muted="#aac4cc", silver="#b6e0e8",
+             gold="#e0c878", blood="#e5798a", ok="#88c999", ink="#07131a"),
+    scrim="50%", peak="#26495a",
+    atmosphere=[
+        f"{dunes('rgba(214,196,150,.55)', 'rgba(200,180,132,.65)', 'rgba(176,156,112,.8)')} bottom / 100% 26vh no-repeat",
+        "linear-gradient(to bottom, transparent 40%, rgba(220,240,245,.16) 49%, transparent 58%)",
+        "repeating-linear-gradient(180deg, transparent 0 38px, rgba(180,225,235,.06) 39px 41px)",
+        "radial-gradient(120% 80% at 50% 0%, #1f4b5c 0%, #10202a 72%)",
+        f"{grain(.05, '200 235 245')}",
+    ])
+
 HEADER = """/* Biome theme: {name}
    {note}
 

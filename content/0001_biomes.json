@@ -1,0 +1,6 @@
+{
+  "world.Biome": [
+    {"name": "River", "infection_rating": 20, "rest_modifier": 0, "travel_difficulty": "Standard", "danger_rating": 2},
+    {"name": "Coastal", "infection_rating": 10, "rest_modifier": 0, "travel_difficulty": "Standard", "danger_rating": 2}
+  ]
+}

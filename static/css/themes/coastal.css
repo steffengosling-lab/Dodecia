@@ -1,0 +1,30 @@
+/* Biome theme: coastal
+   Salt shore: a deep teal sea, pale light on the horizon and a band of sand.
+
+   Only variables live here. custom.css provides the layout and components, and loads
+   first. To tune a theme, change the palette or edit --atmosphere (a stack of CSS
+   background layers, top layer first). Keep text contrast at WCAG AA: the test suite
+   checks it against the palette and the "peak" colour below.
+   worst-case background: #26495a   (measured behind the reading column; run tools/measure_theme_contrast.py to refresh)
+*/
+
+:root[data-biome="coastal"] {
+  --ground: #10202a;
+  --panel: #193542;
+  --edge: #2f5565;
+  --text: #e8f0f2;
+  --muted: #aac4cc;
+  --silver: #b6e0e8;
+  --gold: #e0c878;
+  --blood: #e5798a;
+  --ok: #88c999;
+  --ink: #07131a;
+  --scrim: 50%;
+  color-scheme: dark;
+  --atmosphere:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath fill='rgba(214,196,150,.55)' d='M0 300 L0 170 Q200 90 420 160 T800 150 T1200 130 L1200 300Z'/%3E%3Cpath fill='rgba(200,180,132,.65)' d='M0 300 L0 225 Q250 150 500 215 T950 205 T1200 190 L1200 300Z'/%3E%3Cpath fill='rgba(176,156,112,.8)' d='M0 300 L0 268 Q300 225 600 262 T1200 250 L1200 300Z'/%3E%3C/svg%3E") bottom / 100% 26vh no-repeat,
+    linear-gradient(to bottom, transparent 40%, rgba(220,240,245,.16) 49%, transparent 58%),
+    repeating-linear-gradient(180deg, transparent 0 38px, rgba(180,225,235,.06) 39px 41px),
+    radial-gradient(120% 80% at 50% 0%, #1f4b5c 0%, #10202a 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.78  0 0 0 0 0.92  0 0 0 0 0.96  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
