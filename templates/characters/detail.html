@@ -65,6 +65,11 @@
         <div class="xp-bar"><div class="xp-fill" style="width: {{ r.pct }}%"></div></div>
         <span class="xp-text">{{ r.cm.current_xp }}{% if r.next_tier %} / {{ r.next_tier.xp_threshold }}{% endif %} XP{% if r.pending %} <span class="pending">+{{ r.pending }} pending</span>{% endif %}</span>
       </div>
+      <form method="post" action="{% url 'characters:add_xp' %}" class="roll-form">{% csrf_token %}
+        <input type="hidden" name="mastery" value="{{ r.cm.mastery.pk }}">
+        <button class="button roll-btn" name="outcome" value="normal" title="Log a normal roll (+1 XP)" aria-label="Log a roll for {{ r.cm.mastery.name }}">Roll</button>
+        <button class="button roll-btn roll-crit" name="outcome" value="crit_success" title="Log a natural 12 or natural 1 (+2 XP)" aria-label="Log a crit for {{ r.cm.mastery.name }}">Crit</button>
+      </form>
     </li>
     {% endfor %}
   </ul>
@@ -72,20 +77,8 @@
 </section>
 
 <section class="log-xp">
-  <h2>Log a roll</h2>
-  <p class="hint">Each roll earns 1 XP. A natural 12 or natural 1 earns 2. XP counts after your next Rest, and the GM can void an entry.</p>
-  <form method="post" action="{% url 'characters:add_xp' %}" class="inline-form">{% csrf_token %}
-    <label class="visually-hidden" for="xp-mastery">Mastery</label>
-    <select id="xp-mastery" name="mastery">
-      {% for r in rows %}<option value="{{ r.cm.mastery.pk }}">{{ r.cm.mastery.name }}</option>{% endfor %}
-    </select>
-    <label class="visually-hidden" for="xp-outcome">Roll</label>
-    <select id="xp-outcome" name="outcome">
-      {% for value, label in outcomes %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
-    </select>
-    <input name="note" maxlength="200" placeholder="What happened (optional)" aria-label="Note">
-    <button class="button">Log roll</button>
-  </form>
+  <h2>Recent rolls</h2>
+  <p class="hint">Tap Roll beside a mastery after each roll (+1 XP), or Crit for a natural 12 or natural 1 (+2 XP). XP counts after your next Rest, and the GM can void an entry.</p>
   {% if recent_xp %}
   <ul class="xp-log">
     {% for e in recent_xp %}

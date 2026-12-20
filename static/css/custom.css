@@ -169,7 +169,7 @@ input, select, textarea {
 .tag-level-2 { color: var(--silver); border-color: var(--silver); }
 .tag-level-3 { color: var(--gold); border-color: var(--gold); }
 
-.mastery-row { display: grid; grid-template-columns: 9rem 1fr 14rem; gap: 0.75rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid var(--panel-edge); }
+.mastery-row { display: grid; grid-template-columns: 9rem 1fr 14rem auto; gap: 0.75rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid var(--panel-edge); }
 .mastery-name { font-weight: 600; }
 .pips { display: inline-flex; gap: 3px; margin-right: 0.5rem; vertical-align: middle; }
 .pip { width: 0.6rem; height: 0.6rem; border: 1px solid var(--silver); transform: rotate(45deg); display: inline-block; }
@@ -179,6 +179,8 @@ input, select, textarea {
 .xp-fill { height: 100%; background: var(--gold); }
 .xp-text { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .pending { color: var(--gold); }
+.roll-form { display: flex; gap: 0.35rem; margin: 0; }
+.roll-btn { padding: 0.25rem 0.6rem; min-height: 2.25rem; }
 .xp-log li { padding: 0.25rem 0; }
 .xp-log .is-voided { text-decoration: line-through; color: var(--muted); }
 

@@ -105,3 +105,24 @@ class StatusAndHPTests(TestCase):
         CharacterStatus.apply(self.character, StatusDefinition.objects.get(name="Tired"), day=1)
         self.client.login(username="ada", password=PW)
         self.assertContains(self.client.get(reverse("characters:detail")), "acts as Skilled")
+
+
+class RollButtonTests(TestCase):
+    def setUp(self):
+        seed_all()
+        self.user = User.objects.create_user("ada", password=PW)
+        self.character = create_character(self.user, "Brannoc")
+        self.client.login(username="ada", password=PW)
+
+    def test_each_mastery_row_has_a_roll_and_a_crit_button(self):
+        page = self.client.get(reverse("characters:detail")).content.decode()
+        rows = self.character.masteries.count()
+        self.assertEqual(page.count('class="button roll-btn"'), rows)
+        self.assertEqual(page.count("roll-crit"), rows)
+        self.assertNotIn('id="xp-mastery"', page)
+
+    def test_roll_button_logs_one_xp_and_crit_button_two(self):
+        mastery = self.character.masteries.first().mastery
+        for outcome in ("normal", "crit_success"):
+            self.client.post(reverse("characters:add_xp"), {"mastery": mastery.pk, "outcome": outcome})
+        self.assertEqual(sorted(e.amount for e in self.character.xp_events.all()), [1, 2])
