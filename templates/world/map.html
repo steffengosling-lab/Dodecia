@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Map · Mastery{% endblock %}
+{% block page_class %} page-wide{% endblock %}
+{% block content %}
+<section>
+  {% if is_gm %}<p class="crumbs"><a href="{% url 'gm:dashboard' %}">GM</a> / <a href="{% url 'gm:table' %}">Table</a></p>{% endif %}
+  <h1>{% if is_gm %}Map of connections{% else %}Places you know{% endif %}</h1>
+  <p class="hint">{% if is_gm %}Faded places and dashed routes are not known to the party yet. {% else %}Lines join places you know to each other. {% endif %}Drag a place to move it, double-click to let it settle again, and click one for its details.</p>
+</section>
+{% if not graph.nodes %}
+<p class="empty">{% if is_gm %}No locations yet. Add some in the <a href="{% url 'admin:world_location_changelist' %}">admin</a>.{% else %}You have not discovered any places yet.{% endif %}</p>
+{% else %}
+<div class="graph-wrap">
+  <svg id="graph" viewBox="0 0 1000 620" role="img" aria-label="Places and the routes between them"></svg>
+  <aside id="graph-panel" class="graph-panel" aria-live="polite">
+    <p class="empty">Click a place.</p>
+  </aside>
+</div>
+{% if is_gm %}
+<div id="gm-actions" hidden>
+  <form method="post" action="{% url 'gm:move_party' %}" class="inline-form" id="gm-move">{% csrf_token %}
+    <input type="hidden" name="back" value="{% url 'gm:map' %}"><input type="hidden" name="location" value="">
+    <button class="button">Move the party here</button></form>
+  <form method="post" action="{% url 'gm:reveal' 0 %}" class="inline-form" id="gm-reveal">{% csrf_token %}
+    <input type="hidden" name="back" value="{% url 'gm:map' %}">
+    <button class="button button-quiet" name="level" value="2">Reveal</button>
+    <button class="button button-quiet" name="level" value="1">Rumour</button></form>
+</div>
+{% endif %}
+{{ graph|json_script:"graph-data" }}
+<script src="{% static 'js/graph.js' %}" defer></script>
+{% endif %}
+{% endblock %}

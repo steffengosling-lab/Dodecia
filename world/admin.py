@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from wiki.admin import EntrySectionInline
 
-from .models import Biome, Campaign, Location
+from .models import Biome, Campaign, Location, LocationLink
 
 
 @admin.register(Biome)
@@ -20,3 +20,9 @@ class LocationAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Campaign)
+
+
+@admin.register(LocationLink)
+class LocationLinkAdmin(admin.ModelAdmin):
+    list_display = ("a", "b", "label", "distance_miles")
+    autocomplete_fields = ("a", "b")

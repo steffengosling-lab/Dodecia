@@ -5,6 +5,7 @@ from . import views
 app_name = "gm"
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("map/", views.graph_map, name="map"),
     path("table/", views.table, name="table"),
     path("character/<int:pk>/item/", views.give_item, name="give_item"),
     path("biomes/", views.biomes, name="biomes"),

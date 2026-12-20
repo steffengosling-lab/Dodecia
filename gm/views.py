@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.views import redirect_to_login
 from django.db import transaction
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -15,6 +16,8 @@ from scenes.models import Scene
 from wiki.models import Entry, Quest
 from core.theme import PREVIEW_KEY, theme_file_exists
 from world.models import Biome, Campaign, Location
+
+from world.graph import build_graph
 
 from .forms import GiveItemForm
 
@@ -175,7 +178,7 @@ def move_party(request):
     location = get_object_or_404(Location, pk=request.POST.get("location"))
     count = Character.objects.filter(kind=Character.PC).update(location=location)
     messages.success(request, f"{count} character{'s' if count != 1 else ''} moved to {location.title} ({location.biome.name}).")
-    return redirect("gm:dashboard")
+    return _back(request)
 
 
 @gm_required
@@ -299,3 +302,14 @@ def table(request):
     if selected:
         context.update(_entry_context(selected))
     return render(request, "gm/table.html", context)
+
+
+@gm_required
+def graph_map(request):
+    """Every place and route. Places the party has not discovered are drawn faded."""
+    party = Party.default()
+    known = dict(Discovery.objects.filter(party=party, character__isnull=True).values_list("entry_id", "level"))
+    levels = {pk: known.get(pk, 0) for pk in Location.objects.values_list("pk", flat=True)}
+    here = Character.objects.filter(kind=Character.PC, location__isnull=False).values_list("location_id", flat=True).first()
+    graph = build_graph(levels, current_id=here, gm=True, url_for=lambda loc: f"{reverse('gm:table')}?entry={loc.slug}")
+    return render(request, "world/map.html", {"graph": graph, "is_gm": True})

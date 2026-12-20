@@ -13,7 +13,7 @@ from bestiary.models import MonsterSpawn, MonsterType
 from characters.models import Occupation, OccupationMastery
 from rules.models import DamageType, Mastery, Tier
 from wiki.models import Entry, EntrySection, Quest
-from world.models import Biome, Location
+from world.models import Biome, Location, LocationLink
 
 
 class PatchError(Exception):
@@ -26,6 +26,7 @@ SPECS = {
     "wiki.Entry": (Entry, "slug", {}, ("sections", EntrySection, "entry", ("heading",), {})),
     "wiki.Quest": (Quest, "slug", {"provider": (Entry, "slug")}, ("sections", EntrySection, "entry", ("heading",), {})),
     "world.Location": (Location, "slug", {"biome": (Biome, "name"), "parent": (Location, "slug")}, None),
+    "world.LocationLink": (LocationLink, None, {"a": (Location, "slug"), "b": (Location, "slug")}, None),
     "bestiary.MonsterType": (
         MonsterType, "slug", {"attack_tier": (Tier, "name"), "damage_type": (DamageType, "name")}, None,
     ),
@@ -86,6 +87,14 @@ def _apply_record(label, record, summary):
             raise PatchError(f"{label}: needs {missing}")
         lookup = {k: record.pop(k) for k in SPAWN_KEY}
         where = f"{label} {lookup['biome']}/{lookup['monster']}"
+    elif label == "world.LocationLink":
+        missing = [k for k in ("a", "b") if k not in record]
+        if missing:
+            raise PatchError(f"{label}: needs {missing}")
+        a, b = record.pop("a"), record.pop("b")
+        a, b = (a, b) if a.pk <= b.pk else (b, a)  # links are stored lower id first
+        lookup = {"a": a, "b": b}
+        where = f"{label} {a.slug} - {b.slug}"
     else:
         if key not in record:
             raise PatchError(f"{label}: every record needs a {key!r}")

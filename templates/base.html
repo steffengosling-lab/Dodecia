@@ -20,6 +20,7 @@
     <a class="tab {% if request.resolver_match.app_name == 'wiki' %}is-current{% endif %}" href="{% url 'wiki:list' %}">Wiki</a>
     <a class="tab {% if request.resolver_match.app_name == 'people' %}is-current{% endif %}" href="{% url 'people:index' %}">People</a>
     <a class="tab {% if request.resolver_match.app_name == 'quests' %}is-current{% endif %}" href="{% url 'quests:board' %}">Quests</a>
+    <a class="tab {% if request.resolver_match.app_name == 'map' %}is-current{% endif %}" href="{% url 'map:index' %}">Map</a>
     {% if user.is_staff %}<a class="tab {% if request.resolver_match.app_name == 'gm' %}is-current{% endif %}" href="{% url 'gm:dashboard' %}">GM</a>{% endif %}
   </nav>
   <details class="account">

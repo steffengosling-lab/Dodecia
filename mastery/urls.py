@@ -11,6 +11,7 @@ urlpatterns = [
     path("wiki/", include("wiki.urls")),
     path("people/", include("wiki.people_urls")),
     path("quests/", include("wiki.quest_urls")),
+    path("map/", include("world.urls")),
     path("gm/scenes/", include("scenes.urls")),
     path("gm/npcs/", include("npcs.urls")),
     path("gm/monsters/", include("bestiary.urls")),
