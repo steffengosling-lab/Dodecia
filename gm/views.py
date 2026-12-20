@@ -7,13 +7,22 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from bestiary.services import roll_encounter
 from characters.models import Character, CharacterStatus, Discovery, Party, XPEvent
-from characters.services import consolidate_xp, grant_discovery, pending_xp
+from characters.services import consolidate_xp, equipped_weapon, grant_discovery, guard_for, pending_xp
 from rules.models import StatusDefinition
 from scenes.models import Scene
-from wiki.models import Entry
+from wiki.models import Entry, Quest
 from core.theme import PREVIEW_KEY, theme_file_exists
 from world.models import Biome, Campaign, Location
+
+from .forms import GiveItemForm
+
+
+def _back(request, default="gm:dashboard"):
+    """Return to the page the button was on, but only ever to a GM page."""
+    back = request.POST.get("back", "")
+    return redirect(back if back.startswith("/gm/") else default)
 
 
 def gm_required(view):
@@ -61,7 +70,7 @@ def adjust_hp(request, pk):
     character.apply_hp_delta(delta)
     if character.state == Character.LAST_BREATH:
         messages.warning(request, f"{character.name} is in Last Breath.")
-    return redirect("gm:dashboard")
+    return _back(request)
 
 
 @gm_required
@@ -70,7 +79,7 @@ def add_status(request, pk):
     character = get_object_or_404(Character, pk=pk)
     definition = get_object_or_404(StatusDefinition, pk=request.POST.get("definition"))
     CharacterStatus.apply(character, definition, Campaign.get().current_day, request.POST.get("cause", "")[:200])
-    return redirect("gm:dashboard")
+    return _back(request)
 
 
 @gm_required
@@ -84,7 +93,7 @@ def status_action(request, pk):
     elif action == "remove":
         status.active = False
     status.save()
-    return redirect("gm:dashboard")
+    return _back(request)
 
 
 @gm_required
@@ -196,15 +205,11 @@ def wiki_index(request):
     return render(request, "gm/wiki_index.html", {"rows": rows, "query": query})
 
 
-@gm_required
-def wiki_entry(request, slug):
-    """The GM's view of an entry: everything on it, and a Reveal button for it and each entry it links to."""
-    import re
-
+def _entry_context(entry):
+    """Sections, linked entries and the party's discovery levels for one entry, for the GM pages."""
     from wiki.templatetags.wiki_extras import LINK
 
     party = Party.default()
-    entry = get_object_or_404(Entry, slug=slug)
     sections = list(entry.sections.all())
     slugs = []
     for text in [entry.teaser] + [s.body for s in sections]:
@@ -213,10 +218,17 @@ def wiki_entry(request, slug):
                 slugs.append(found)
     levels = dict(Discovery.objects.filter(party=party, character__isnull=True).values_list("entry_id", "level"))
     linked = [{"entry": e, "level": levels.get(e.pk)} for e in Entry.objects.filter(slug__in=slugs)]
-    return render(request, "gm/wiki_entry.html", {
+    return {
         "entry": entry, "sections": sections, "linked": linked, "level": levels.get(entry.pk),
         "level_names": dict(Entry.LEVELS), "missing": [s for s in slugs if s not in {x["entry"].slug for x in linked}],
-    })
+    }
+
+
+@gm_required
+def wiki_entry(request, slug):
+    """The GM's view of an entry: everything on it, and a Reveal button for it and each entry it links to."""
+    entry = get_object_or_404(Entry, slug=slug)
+    return render(request, "gm/wiki_entry.html", _entry_context(entry))
 
 
 @gm_required
@@ -230,3 +242,60 @@ def reveal(request, pk):
     messages.success(request, f"{entry.title}: {dict(Entry.LEVELS)[level].lower()} to the party.")
     back = request.POST.get("back", "")
     return redirect(back if back.startswith("/gm/") else "gm:wiki_index")
+
+
+@gm_required
+@require_POST
+def give_item(request, pk):
+    character = get_object_or_404(Character, pk=pk, kind=Character.PC)
+    form = GiveItemForm(request.POST)
+    if form.is_valid():
+        item = form.save(commit=False)
+        item.character = character
+        item.save()
+        messages.success(request, f"{item.display_name} given to {character.name}.")
+    else:
+        problems = "; ".join(f"{f}: {' '.join(e)}" for f, e in form.errors.items())
+        messages.error(request, f"Item not given ({problems}).")
+    return _back(request)
+
+
+@gm_required
+def table(request):
+    """One wide page for running the table: context, players, and the wiki side by side."""
+    pcs = list(Character.objects.filter(kind=Character.PC).select_related("location__biome", "occupation"))
+    scene = Scene.objects.filter(closed_at__isnull=True).select_related("location__biome", "biome").first()
+    location = scene.location if scene and scene.location_id else next((c.location for c in pcs if c.location_id), None)
+    # The scene's own biome or location wins, as it does for infection and rest.
+    source = scene if scene and (scene.biome_id or scene.location_id) else location
+    biome = scene.biome if scene and scene.biome_id else (location.biome if location else None)
+    context = {
+        "party": Party.default(), "campaign": Campaign.get(), "scene": scene, "location": location, "biome": biome,
+        "infection": source.infection_rating if source else None, "rest": source.rest_modifier if source else None,
+        "quests": Quest.objects.order_by("-pk")[:6], "here": request.get_full_path(),
+        "status_definitions": StatusDefinition.objects.all(), "item_form": GiveItemForm(),
+    }
+    if request.method == "POST":  # the encounter roller; rolling changes nothing in the database
+        danger = request.POST.get("max_danger", "")
+        result = roll_encounter(biome, max_danger=int(danger) if danger.isdigit() else None) if biome else None
+        context.update(rolled=True, encounter=result)
+    players = []
+    for c in pcs:
+        players.append({
+            "character": c, "guard": guard_for(c), "weapon": equipped_weapon(c),
+            "statuses": c.statuses.filter(active=True).select_related("definition"),
+            "wounds": c.wounds.filter(open=True).select_related("damage_type"),
+            "items": list(c.items.all()), "pending": sum(pending_xp(c).values()),
+        })
+    context["players"] = players
+    # Wiki panels
+    query = request.GET.get("q", "").strip()
+    levels = dict(Discovery.objects.filter(party=context["party"], character__isnull=True).values_list("entry_id", "level"))
+    entries = Entry.objects.filter(title__icontains=query) if query else Entry.objects.all()
+    names = dict(Entry.LEVELS)
+    context["query"] = query
+    context["rows"] = [{"entry": e, "level": levels.get(e.pk), "label": names.get(levels.get(e.pk))} for e in entries.order_by("title")[:300]]
+    selected = Entry.objects.filter(slug=request.GET.get("entry", "")).first()
+    if selected:
+        context.update(_entry_context(selected))
+    return render(request, "gm/table.html", context)

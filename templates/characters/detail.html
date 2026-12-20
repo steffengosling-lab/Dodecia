@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ character.name }} · Mastery{% endblock %}
+{% block page_class %} page-wide{% endblock %}
 {% block content %}
 <section class="sheet-head">
   <div>
@@ -19,33 +20,62 @@
   </div>
 </section>
 
+<div class="sheet-grid">
+  <div class="sheet-left">
 <section>
+  <h2>Masteries</h2>
+  {% for label, group in mastery_groups %}
+  <h3>{{ label }}</h3>
+  <ul class="mastery-list">
+    {% for r in group %}
+    <li class="mastery-row">
+      <div class="mastery-name">{{ r.cm.mastery.name }}</div>
+      <div class="mastery-tier">
+        <span class="pips" aria-hidden="true">{% for p in r.pips %}<i class="pip is-on"></i>{% endfor %}{% for p in r.empty_pips %}<i class="pip"></i>{% endfor %}</span>
+        {{ r.cm.tier.name }} <span class="dice">{{ r.cm.tier.dice_label }}</span>
+        {% if r.reduced %}<span class="tag tag-warn">acts as {{ r.effective.name }}</span>{% endif %}
+      </div>
+      <div class="xp" title="{{ r.cm.current_xp }} XP{% if r.next_tier %}, next tier at {{ r.next_tier.xp_threshold }}{% endif %}">
+        <div class="xp-bar"><div class="xp-fill" style="width: {{ r.pct }}%"></div></div>
+        <span class="xp-text">{{ r.cm.current_xp }}{% if r.next_tier %} / {{ r.next_tier.xp_threshold }}{% endif %} XP{% if r.pending %} <span class="pending">+{{ r.pending }} pending</span>{% endif %}</span>
+      </div>
+      <form method="post" action="{% url 'characters:add_xp' %}" class="roll-form">{% csrf_token %}
+        <input type="hidden" name="mastery" value="{{ r.cm.mastery.pk }}">
+        <button class="button roll-btn" name="outcome" value="normal" title="Log a normal roll (+1 XP)" aria-label="Log a roll for {{ r.cm.mastery.name }}">Roll</button>
+        <button class="button roll-btn roll-crit" name="outcome" value="crit_success" title="Log a natural 12 or natural 1 (+2 XP)" aria-label="Log a crit for {{ r.cm.mastery.name }}">Crit</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+</section>
+
+  </div>
+  <div class="sheet-right">
+<section class="guard-strip">
   <h2>Guard</h2>
-  <p class="hint">Add the Guard of the zone being hit to your defence roll. Guard is how hard you are to hit. The armour bonus (the + part) is also taken off any damage you suffer in that zone.</p>
+  <p class="hint">Add the Guard of the zone being hit to your defence roll. The armour bonus (the + part) is also taken off any damage you suffer in that zone.</p>
   <dl class="guard-grid">
     {% for g in guard %}<div><dt>{{ g.zone|capfirst }}</dt><dd><strong>{{ g.total }}</strong> <span class="muted">{{ g.base }}{% if g.item %} + {{ g.item.name }} (+{{ g.bonus }}){% endif %}</span></dd></div>{% endfor %}
   </dl>
-  {% if weapon %}
-  <h3>Weapon</h3>
-  <p><strong>{{ weapon.display_name }}</strong> <span class="muted">{{ weapon.mastery.name }}{% if weapon.damage_type %}, {{ weapon.damage_type.name }}{% endif %}, damage {{ weapon.total_damage_modifier|stringformat:"+d" }}</span></p>
-  <form method="post" action="{% url 'characters:add_xp' %}" class="roll-form">{% csrf_token %}
-    <input type="hidden" name="mastery" value="{{ weapon.mastery_id }}"><input type="hidden" name="note" value="Attack with {{ weapon.display_name }}">
-    <button class="button roll-btn" name="outcome" value="normal" title="Log an attack roll (+1 XP)">Attack</button>
-    <button class="button roll-btn roll-crit" name="outcome" value="crit_success" title="Log a natural 12 or natural 1 (+2 XP)">Crit</button>
-  </form>
-  {% else %}<p class="empty">No weapon equipped.</p>{% endif %}
-  {% if items %}
-  <h3>Gear</h3>
-  <ul class="status-list">
-    {% for i in items %}
-    <li class="status"><strong>{{ i.display_name }}</strong> <span class="muted">{{ i.get_kind_display }}{% if i.zone %}, {{ i.get_zone_display }} +{{ i.guard_bonus }}{% endif %}</span>
-      {% if i.kind != "other" %}<form method="post" action="{% url 'characters:equip' i.pk %}" class="roll-form">{% csrf_token %}<button class="button button-quiet">{% if i.equipped %}Unequip{% else %}Equip{% endif %}</button></form>{% endif %}
-      {% if i.equipped %}<span class="tag">equipped</span>{% endif %}</li>
-    {% endfor %}
-  </ul>
-  {% endif %}
 </section>
-
+    <div class="tabs" data-tabs>
+      <div class="tab-bar" role="tablist" hidden>
+        <button type="button" role="tab" class="sheet-tab" data-tab="tab-actions">Actions</button>
+        <button type="button" role="tab" class="sheet-tab" data-tab="tab-inventory">Inventory</button>
+      </div>
+  <div class="tab-panel" id="tab-actions">
+    <h2>Actions</h2>
+    {% if weapon %}
+    <div class="attack-row">
+      <div><strong>{{ weapon.display_name }}</strong><br><span class="muted">{{ weapon.mastery.name }}{% if weapon.damage_type %}, {{ weapon.damage_type.name }}{% endif %}, damage {{ weapon.total_damage_modifier|stringformat:"+d" }}</span></div>
+      <form method="post" action="{% url 'characters:add_xp' %}" class="roll-form">{% csrf_token %}
+        <input type="hidden" name="mastery" value="{{ weapon.mastery_id }}"><input type="hidden" name="note" value="Attack with {{ weapon.display_name }}">
+        <button class="button roll-btn" name="outcome" value="normal" title="Log an attack roll (+1 XP)">Attack</button>
+        <button class="button roll-btn roll-crit" name="outcome" value="crit_success" title="Log a natural 12 or natural 1 (+2 XP)">Crit</button>
+      </form>
+    </div>
+    {% else %}<p class="empty">No weapon equipped. Equip one from the Inventory tab.</p>{% endif %}
 <section>
   <h2>Statuses</h2>
   {% if statuses %}
@@ -75,34 +105,6 @@
 </section>
 {% endif %}
 
-<section>
-  <h2>Masteries</h2>
-  {% for label, group in mastery_groups %}
-  <h3>{{ label }}</h3>
-  <ul class="mastery-list">
-    {% for r in group %}
-    <li class="mastery-row">
-      <div class="mastery-name">{{ r.cm.mastery.name }}</div>
-      <div class="mastery-tier">
-        <span class="pips" aria-hidden="true">{% for p in r.pips %}<i class="pip is-on"></i>{% endfor %}{% for p in r.empty_pips %}<i class="pip"></i>{% endfor %}</span>
-        {{ r.cm.tier.name }} <span class="dice">{{ r.cm.tier.dice_label }}</span>
-        {% if r.reduced %}<span class="tag tag-warn">acts as {{ r.effective.name }}</span>{% endif %}
-      </div>
-      <div class="xp" title="{{ r.cm.current_xp }} XP{% if r.next_tier %}, next tier at {{ r.next_tier.xp_threshold }}{% endif %}">
-        <div class="xp-bar"><div class="xp-fill" style="width: {{ r.pct }}%"></div></div>
-        <span class="xp-text">{{ r.cm.current_xp }}{% if r.next_tier %} / {{ r.next_tier.xp_threshold }}{% endif %} XP{% if r.pending %} <span class="pending">+{{ r.pending }} pending</span>{% endif %}</span>
-      </div>
-      <form method="post" action="{% url 'characters:add_xp' %}" class="roll-form">{% csrf_token %}
-        <input type="hidden" name="mastery" value="{{ r.cm.mastery.pk }}">
-        <button class="button roll-btn" name="outcome" value="normal" title="Log a normal roll (+1 XP)" aria-label="Log a roll for {{ r.cm.mastery.name }}">Roll</button>
-        <button class="button roll-btn roll-crit" name="outcome" value="crit_success" title="Log a natural 12 or natural 1 (+2 XP)" aria-label="Log a crit for {{ r.cm.mastery.name }}">Crit</button>
-      </form>
-    </li>
-    {% endfor %}
-  </ul>
-  {% endfor %}
-</section>
-
 <section class="log-xp">
   <h2>Recent rolls</h2>
   <p class="hint">Tap Roll beside a mastery after each roll (+1 XP), or Crit for a natural 12 or natural 1 (+2 XP). XP counts after your next Rest, and the GM can void an entry.</p>
@@ -115,4 +117,36 @@
   </ul>
   {% endif %}
 </section>
+  </div>
+  <div class="tab-panel" id="tab-inventory">
+    <h2>Inventory</h2>
+    {% if not items %}<p class="empty">{{ character.name }} is carrying nothing yet. The GM can hand items out.</p>{% endif %}
+    {% if equipped_items %}
+    <h3>Equipped</h3>
+    <ul class="status-list">{% for i in equipped_items %}{% include "characters/_item_row.html" %}{% endfor %}</ul>
+    {% endif %}
+    {% if carried_items %}
+    <h3>Carried</h3>
+    <ul class="status-list">{% for i in carried_items %}{% include "characters/_item_row.html" %}{% endfor %}</ul>
+    {% endif %}
+  </div>
+    </div>
+  </div>
+</div>
+<script>
+document.querySelectorAll("[data-tabs]").forEach(function (box) {
+  var bar = box.querySelector(".tab-bar"), panels = box.querySelectorAll(".tab-panel");
+  function show(id) {
+    panels.forEach(function (p) { p.hidden = p.id !== id; });
+    bar.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.tab === id); });
+  }
+  bar.hidden = false;
+  bar.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) { show(b.dataset.tab); history.replaceState(null, "", "#" + b.dataset.tab); }
+  });
+  var want = location.hash.slice(1);
+  show(box.querySelector("#" + (want || "none")) ? want : panels[0].id);
+});
+</script>
 {% endblock %}

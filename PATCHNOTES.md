@@ -24,3 +24,7 @@
 - Deploy: start command (`bash start.sh`) is now set on the Railway service itself; removed railway.toml (Config as Code is deprecated from 2027-01-01). If the service is ever rebuilt, set the start command again.
 
 - CLAUDE.md: patches go straight to main, everything else on a branch; status line updated.
+
+- Player sheet: two-column layout (masteries left; Guard and an Actions / Inventory tabbed panel right). Inventory groups Equipped and Carried, and Equip/Unequip returns to the Inventory tab. Pages can now be wide (`page_class` block in base.html).
+- GM Table (`/gm/table/`, staff only): four columns. Party, location, biome, environment infection and rest figures, encounter roller (existing spawn tables), current scene and latest quests; player cards with HP, Guard, weapon, conditions, "give condition" and "give item"; wiki list and entry panels with Reveal / Rumour. No model changes, no migrations.
+- GM condition, HP and status buttons can return to the page they were pressed on (GM pages only).

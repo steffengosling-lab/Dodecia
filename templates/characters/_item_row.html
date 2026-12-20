@@ -1,0 +1,4 @@
+<li class="status item-row"><div><strong>{{ i.display_name }}</strong> <span class="muted">{{ i.get_kind_display }}{% if i.zone %}, {{ i.get_zone_display }} +{{ i.guard_bonus }}{% endif %}{% if i.kind == "weapon" %}{% if i.damage_type %}, {{ i.damage_type.name }}{% endif %}, damage {{ i.total_damage_modifier|stringformat:"+d" }}{% endif %}</span>
+  {% if i.description %}<span class="status-effect">{{ i.description }}</span>{% endif %}</div>
+  {% if i.kind != "other" %}<form method="post" action="{% url 'characters:equip' i.pk %}" class="roll-form">{% csrf_token %}<button class="button button-quiet">{% if i.equipped %}Unequip{% else %}Equip{% endif %}</button></form>{% endif %}
+</li>

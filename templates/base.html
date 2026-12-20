@@ -40,7 +40,7 @@
   {% endif %}
   {% if biome_theme %}<span class="place" title="Current atmosphere">{{ biome_theme.label }}</span>{% endif %}
 </header>
-<main class="page">
+<main class="page{% block page_class %}{% endblock %}">
   {% if messages %}
   <ul class="messages" role="status">
     {% for message in messages %}<li class="message message-{{ message.level_tag }}">{{ message }}</li>{% endfor %}

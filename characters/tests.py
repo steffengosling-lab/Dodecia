@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from characters.models import Character, CharacterStatus, XPEvent
+from characters.models import Character, CharacterStatus, Item, XPEvent
 from characters.services import consolidate_xp, create_character, effective_tier_order, log_xp, pending_xp
 from core.seeding import seed_all
 from rules.models import Mastery, StatusDefinition, Tier
@@ -213,3 +213,25 @@ class ArmourBonusTests(TestCase):
         self.assertEqual(armour_bonus_for(character, "body"), 0)
         # Attack Value 14 against a defence of 9 (roll plus Guard), monster modifier +2: 7, less the helmet's 3.
         self.assertEqual(services.monster_damage(14, 9, 2, armour_bonus=armour_bonus_for(character, "head")), 4)
+
+
+class SheetInventoryTests(TestCase):
+    def setUp(self):
+        seed_all()
+        self.user = User.objects.create_user("inv", password="tide-and-silver-42")
+        self.character = create_character(self.user, "Carrier")
+        self.client.login(username="inv", password="tide-and-silver-42")
+        Item.objects.create(character=self.character, name="Iron Cap", kind="armour", zone="head", guard_bonus=2, equipped=True)
+        Item.objects.create(character=self.character, name="Rope", kind="other")
+
+    def test_inventory_groups_equipped_and_carried(self):
+        page = self.client.get(reverse("characters:detail"))
+        self.assertEqual([i.name for i in page.context["equipped_items"]], ["Iron Cap"])
+        self.assertEqual([i.name for i in page.context["carried_items"]], ["Rope"])
+        self.assertContains(page, 'id="tab-inventory"')
+
+    def test_equip_returns_to_the_inventory_tab(self):
+        rope = Item.objects.get(name="Rope")
+        reply = self.client.post(reverse("characters:equip", args=[rope.pk]))
+        self.assertEqual(reply.status_code, 302)
+        self.assertTrue(reply["Location"].endswith("#tab-inventory"))
