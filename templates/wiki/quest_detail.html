@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load wiki_extras %}
+{% block title %}{{ quest.title }} · Quests · Mastery{% endblock %}
+{% block content %}
+<article>
+  <p class="crumbs"><a href="{% url 'quests:board' %}">Quest board</a></p>
+  <h1>{{ quest.title }} <span class="tag">{{ status_label }}</span></h1>
+  {% if known %}
+  <dl class="facts">
+    <div><dt>Type</dt><dd>{{ type_label }}</dd></div>
+    {% if quest.aim %}<div><dt>Aim</dt><dd>{{ quest.aim }}</dd></div>{% endif %}
+    <div><dt>Provider</dt><dd>{% if provider %}<a href="{% url 'wiki:detail' provider.slug %}">{{ provider.title }}</a>{% else %}Unknown{% endif %}</dd></div>
+    {% if quest.reward %}<div><dt>Reward</dt><dd>{{ quest.reward }}</dd></div>{% endif %}
+  </dl>
+  {% for s in sections %}
+  <section class="entry-section">
+    {% if s.heading %}<h2>{{ s.heading }}</h2>{% endif %}
+    {% wiki_body s.body links %}
+  </section>
+  {% endfor %}
+  <section>
+    <h2>Your notes</h2>
+    <form method="post" action="{% url 'quests:note' quest.slug %}" class="stack wide">{% csrf_token %}
+      <label class="visually-hidden" for="quest-notes">Notes</label>
+      <textarea id="quest-notes" name="text" rows="5" maxlength="5000" placeholder="Clues, names, what you promised...">{{ note }}</textarea>
+      <button class="button">Save notes</button>
+    </form>
+    <p class="hint">Only you can see these notes.</p>
+  </section>
+  {% else %}
+  {% if quest.teaser %}<p class="lede">{{ quest.teaser }}</p>{% endif %}
+  <p class="empty">You have only heard rumours of this job.</p>
+  {% endif %}
+</article>
+{% endblock %}

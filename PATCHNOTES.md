@@ -18,3 +18,5 @@
 - Combat rules clarified (CLAUDE.md, character page hint, worked-example test): Guard is added to the player's defence roll; a player's attack total minus the monster's Guard is the damage.
 
 - Armour bonus: the best equipped piece in a zone raises that zone's Guard and also reduces damage taken there (armour_bonus_for helper); character page and CLAUDE.md say so.
+
+- Quests: new Quest (a wiki entry with type, aim, provider, reward, status) and QuestNote models (wiki 0002). Players get a Quests tab with a board grouped Active/Available/Finished and a quest page with private notes; Rumour shows title and teaser only, and an undiscovered provider shows as Unknown. Quests can be added by patch (wiki.Quest) or in the admin; the GM reveals them like any entry.

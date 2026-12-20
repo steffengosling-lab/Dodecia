@@ -21,7 +21,7 @@ Name it `content/NNNN_short_name.json` (next number up). Never edit one that has
 
 - Rows are matched by `slug` (or `name` for biomes and occupations). Same key = overwrite; fields you leave out stay as they are.
 - Links use names/slugs, not ids. Put a parent before its children.
-- Allowed: `wiki.Entry`, `world.Biome`, `world.Location`, `bestiary.MonsterType`, `bestiary.MonsterSpawn`, `characters.Occupation`.
+- Allowed: `wiki.Entry`, `wiki.Quest`, `world.Biome`, `world.Location`, `bestiary.MonsterType`, `bestiary.MonsterSpawn`, `characters.Occupation`.
 - `tier` 2 = Known, 3 = Studied.
 
 ## 2. Apply it locally

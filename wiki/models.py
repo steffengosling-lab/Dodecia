@@ -84,3 +84,40 @@ class EntrySection(models.Model):
 
     def __str__(self):
         return f"{self.entry.title}: {self.heading or 'section'}"
+
+
+class Quest(Entry):
+    """A quest on the board. It is a wiki entry, so it stays hidden until the GM reveals it.
+    Rumour level shows only the title and teaser; the aim, provider and reward unlock at Known."""
+
+    AVAILABLE, ACTIVE, COMPLETED, FAILED = "available", "active", "completed", "failed"
+    STATUSES = [(AVAILABLE, "Available"), (ACTIVE, "Active"), (COMPLETED, "Completed"), (FAILED, "Failed")]
+    TYPES = [
+        ("bounty", "Bounty"), ("escort", "Escort"), ("fetch", "Fetch"), ("investigate", "Investigate"),
+        ("rescue", "Rescue"), ("delivery", "Delivery"), ("other", "Other"),
+    ]
+
+    quest_type = models.CharField(max_length=20, choices=TYPES, default="other")
+    aim = models.CharField(max_length=300, blank=True, help_text="What the party has to do.")
+    provider = models.ForeignKey(
+        Entry, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        help_text="The wiki entry (usually a person) who offers the quest.",
+    )
+    reward = models.CharField(max_length=200, blank=True)
+    status = models.CharField(max_length=10, choices=STATUSES, default=AVAILABLE)
+
+    def save(self, *args, **kwargs):
+        self.kind = Entry.QUEST
+        super().save(*args, **kwargs)
+
+
+class QuestNote(models.Model):
+    """A player's own notes on a quest. One per character, never shown to anyone else."""
+
+    quest = models.ForeignKey(Quest, on_delete=models.CASCADE, related_name="notes")
+    character = models.ForeignKey("characters.Character", on_delete=models.CASCADE, related_name="quest_notes")
+    text = models.TextField(blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["quest", "character"], name="one_quest_note_per_character")]

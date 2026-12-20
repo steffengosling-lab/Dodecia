@@ -12,7 +12,7 @@ from django.db import transaction
 from bestiary.models import MonsterSpawn, MonsterType
 from characters.models import Occupation, OccupationMastery
 from rules.models import DamageType, Mastery, Tier
-from wiki.models import Entry, EntrySection
+from wiki.models import Entry, EntrySection, Quest
 from world.models import Biome, Location
 
 
@@ -24,6 +24,7 @@ class PatchError(Exception):
 SPECS = {
     "world.Biome": (Biome, "name", {}, None),
     "wiki.Entry": (Entry, "slug", {}, ("sections", EntrySection, "entry", ("heading",), {})),
+    "wiki.Quest": (Quest, "slug", {"provider": (Entry, "slug")}, ("sections", EntrySection, "entry", ("heading",), {})),
     "world.Location": (Location, "slug", {"biome": (Biome, "name"), "parent": (Location, "slug")}, None),
     "bestiary.MonsterType": (
         MonsterType, "slug", {"attack_tier": (Tier, "name"), "damage_type": (DamageType, "name")}, None,

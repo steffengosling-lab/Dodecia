@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Quests · Mastery{% endblock %}
+{% block content %}
+<section>
+  <h1>Quest board</h1>
+  <p class="lede">Jobs your party has heard of or taken on.</p>
+  {% for label, cards in groups %}
+  <h2>{{ label }}</h2>
+  <ul class="entry-list quest-list">
+    {% for c in cards %}
+    <li>
+      <a href="{% url 'quests:detail' c.quest.slug %}"><strong>{{ c.quest.title }}</strong></a>
+      {% if c.known %}<span class="tag">{{ c.type_label }}</span>{% else %}<span class="tag tag-level-1">Rumour</span>{% endif %}
+      {% if c.known and c.quest.aim %}<div>{{ c.quest.aim }}</div>{% elif c.quest.teaser %}<div>{{ c.quest.teaser }}</div>{% endif %}
+      {% if c.known %}<div class="muted">{% if c.provider %}From {{ c.provider.title }}{% else %}Provider unknown{% endif %}{% if c.quest.reward %} · Reward: {{ c.quest.reward }}{% endif %}</div>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% empty %}<p class="empty">No quests yet. Listen for rumours.</p>{% endfor %}
+</section>
+{% endblock %}
