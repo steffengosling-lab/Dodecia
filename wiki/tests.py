@@ -89,9 +89,21 @@ class DiscoveryVisibilityTests(TestCase):
         self.assertNotContains(page, other.slug)
         self.assertContains(page, "redacted")
 
-    def test_journal_lists_party_and_personal_discoveries(self):
+    def test_people_page_lists_only_discovered_npcs(self):
+        dave = Entry.objects.create(title="Dave the Barkeeper", kind="npc", teaser="Runs the Gilded Pint.")
+        Entry.objects.create(title="Hidden Spy", kind="npc", teaser="Nobody knows him.")
+        Discovery.objects.create(entry=dave, level=2, party=self.party, source="Met at the inn")
+        self.grant(2, party=self.party)  # a non-NPC entry must not appear as a person
+        page = self.client.get(reverse("people:index"))
+        self.assertContains(page, "Dave the Barkeeper")
+        self.assertContains(page, "Runs the Gilded Pint.")
+        self.assertContains(page, "Met at the inn")
+        self.assertNotContains(page, "Hidden Spy")
+        self.assertNotContains(page, 'href="/wiki/hollow-keep/"><strong>')
+
+    def test_people_page_keeps_a_short_recent_recap(self):
         self.grant(2, party=self.party)
-        self.assertContains(self.client.get(reverse("journal:index")), "Hollow Keep")
+        self.assertContains(self.client.get(reverse("people:index")), "Recently learned")
 
     def test_anonymous_users_are_sent_to_login(self):
         self.client.logout()

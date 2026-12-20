@@ -9,7 +9,7 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("character/", include("characters.urls")),
     path("wiki/", include("wiki.urls")),
-    path("journal/", include("wiki.journal_urls")),
+    path("people/", include("wiki.people_urls")),
     path("gm/scenes/", include("scenes.urls")),
     path("gm/npcs/", include("npcs.urls")),
     path("gm/monsters/", include("bestiary.urls")),

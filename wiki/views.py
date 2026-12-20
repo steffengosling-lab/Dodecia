@@ -49,8 +49,8 @@ def entry_detail(request, slug):
 
 
 @login_required
-def journal(request):
-    """A timeline of everything this character (and their party) has discovered."""
+def people(request):
+    """Every NPC the character's party has met or heard of, for quick recall at the table."""
     character = get_active_character(request)
     if character is None:
         return redirect("accounts:new_character")
@@ -58,4 +58,14 @@ def journal(request):
     if character.party_id:
         condition |= Q(party_id=character.party_id)
     discoveries = Discovery.objects.filter(condition).select_related("entry").order_by("-discovered_at")
-    return render(request, "wiki/journal.html", {"discoveries": discoveries})
+    where = {}
+    for d in discoveries:
+        where.setdefault(d.entry_id, d.note or d.source)
+    npcs = Entry.objects.visible_to(character).filter(kind=Entry.NPC).order_by("title")
+    labels = dict(Entry.LEVELS)
+    entries = []
+    for e in npcs:
+        e.get_level_label = labels[e.level]
+        entries.append({"entry": e, "where": where.get(e.pk, "")})
+    return render(request, "wiki/people.html", {"people": entries, "recent": list(discoveries[:8])})
+

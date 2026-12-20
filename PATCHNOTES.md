@@ -10,3 +10,5 @@
 - Character page: each mastery row has Roll (+1 XP) and Crit (+2 XP) buttons; the bottom Log a roll dropdowns are removed.
 
 - GM: Wiki reveal pages (gm/wiki/): Reveal (Known) and Rumour buttons for an entry and every entry it links to; never lowers a level; party only.
+
+- Players: the Journal tab is replaced by People (/people/): discovered NPCs with a live name filter, teaser and where they were met, plus a short Recently learned list.

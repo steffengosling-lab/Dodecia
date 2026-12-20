@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}People · Mastery{% endblock %}
+{% block content %}
+<section>
+  <h1>People</h1>
+  <p class="lede">Everyone your party has met or heard of. Start typing a name.</p>
+  <label class="visually-hidden" for="people-filter">Find a person</label>
+  <input id="people-filter" type="search" placeholder="Dave, barkeeper, the inn..." autocomplete="off" autofocus>
+  {% if people %}
+  <ul class="entry-list people-list" id="people-list">
+    {% for p in people %}
+    <li data-search="{{ p.entry.title|lower }} {{ p.entry.teaser|lower }} {{ p.where|lower }}">
+      <a href="{% url 'wiki:detail' p.entry.slug %}"><strong>{{ p.entry.title }}</strong></a>
+      <span class="tag tag-level-{{ p.entry.level }}">{{ p.entry.get_level_label }}</span>
+      {% if p.entry.teaser %}<div>{{ p.entry.teaser }}</div>{% endif %}
+      {% if p.where %}<div class="muted">{{ p.where }}</div>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="empty" id="people-none" hidden>No one by that name yet.</p>
+  {% else %}<p class="empty">You have not met anyone yet.</p>{% endif %}
+</section>
+
+{% if recent %}
+<section>
+  <h2>Recently learned</h2>
+  <ul class="entry-list">
+    {% for d in recent %}
+    <li><a href="{% url 'wiki:detail' d.entry.slug %}">{{ d.entry.title }}</a>
+      <span class="tag tag-level-{{ d.level }}">{{ d.get_level_display }}</span>
+      {% if d.source %}<span class="muted">{{ d.source }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<script>
+(function () {
+  var box = document.getElementById("people-filter");
+  var items = document.querySelectorAll("#people-list li");
+  var none = document.getElementById("people-none");
+  if (!box || !none) return;
+  box.addEventListener("input", function () {
+    var q = box.value.trim().toLowerCase(), shown = 0;
+    items.forEach(function (li) {
+      var hit = !q || li.dataset.search.indexOf(q) !== -1;
+      li.hidden = !hit;
+      if (hit) shown++;
+    });
+    none.hidden = shown > 0;
+  });
+})();
+</script>
+{% endblock %}

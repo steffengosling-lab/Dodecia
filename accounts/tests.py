@@ -93,7 +93,7 @@ class LoginTests(TestCase):
 
     def test_my_character_tab_on_every_page(self):
         self.client.login(username="ada", password="tide-and-silver-42")
-        for name in ("wiki:list", "journal:index"):
+        for name in ("wiki:list", "people:index"):
             self.assertContains(self.client.get(reverse(name)), "My Character")
 
     def test_custom_css_is_the_default_stylesheet(self):
