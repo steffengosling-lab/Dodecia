@@ -1,0 +1,102 @@
+{
+  "world.Location": [
+    {
+      "slug": "wilderness-city",
+      "title": "Wilderness",
+      "biome": "City",
+      "location_type": "road",
+      "teaser": "The untamed city between the places people have named."
+    },
+    {
+      "slug": "wilderness-village",
+      "title": "Wilderness",
+      "biome": "Village",
+      "location_type": "road",
+      "teaser": "The untamed village between the places people have named."
+    },
+    {
+      "slug": "wilderness-road",
+      "title": "Wilderness",
+      "biome": "Road",
+      "location_type": "road",
+      "teaser": "The untamed road between the places people have named."
+    },
+    {
+      "slug": "wilderness-forest",
+      "title": "Wilderness",
+      "biome": "Forest",
+      "location_type": "forest",
+      "teaser": "The untamed forest between the places people have named."
+    },
+    {
+      "slug": "wilderness-mountain",
+      "title": "Wilderness",
+      "biome": "Mountain",
+      "location_type": "mountain",
+      "teaser": "The untamed mountain between the places people have named."
+    },
+    {
+      "slug": "wilderness-swamp",
+      "title": "Wilderness",
+      "biome": "Swamp",
+      "location_type": "swamp",
+      "teaser": "The untamed swamp between the places people have named."
+    },
+    {
+      "slug": "wilderness-jungle",
+      "title": "Wilderness",
+      "biome": "Jungle",
+      "location_type": "jungle",
+      "teaser": "The untamed jungle between the places people have named."
+    },
+    {
+      "slug": "wilderness-desert",
+      "title": "Wilderness",
+      "biome": "Desert",
+      "location_type": "desert",
+      "teaser": "The untamed desert between the places people have named."
+    },
+    {
+      "slug": "wilderness-dungeon",
+      "title": "Wilderness",
+      "biome": "Dungeon",
+      "location_type": "dungeon",
+      "teaser": "The untamed dungeon between the places people have named."
+    },
+    {
+      "slug": "wilderness-ruins",
+      "title": "Wilderness",
+      "biome": "Ruins",
+      "location_type": "ruins",
+      "teaser": "The untamed ruins between the places people have named."
+    },
+    {
+      "slug": "wilderness-coastal",
+      "title": "Wilderness",
+      "biome": "Coastal",
+      "location_type": "coast",
+      "teaser": "The untamed coastal between the places people have named."
+    },
+    {
+      "slug": "wilderness-river",
+      "title": "Wilderness",
+      "biome": "River",
+      "location_type": "coast",
+      "teaser": "The untamed river between the places people have named."
+    },
+    {
+      "slug": "wilderness-sewer",
+      "title": "Wilderness",
+      "biome": "Sewer",
+      "location_type": "dungeon",
+      "teaser": "The untamed sewer between the places people have named."
+    },
+    {
+      "slug": "wilderness-corrupted-land",
+      "title": "Wilderness",
+      "biome": "Corrupted Land",
+      "location_type": "ruins",
+      "teaser": "The untamed corrupted land between the places people have named."
+    }
+  ]
+}

@@ -24,3 +24,5 @@
 - Deploy: start command (`bash start.sh`) is now set on the Railway service itself; removed railway.toml (Config as Code is deprecated from 2027-01-01). If the service is ever rebuilt, set the start command again.
 
 - CLAUDE.md: patches go straight to main, everything else on a branch; status line updated.
+
+- Content patch 0002: a "Wilderness" location for every biome (14), hidden until revealed.
