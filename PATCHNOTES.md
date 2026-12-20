@@ -12,3 +12,9 @@
 - GM: Wiki reveal pages (gm/wiki/): Reveal (Known) and Rumour buttons for an entry and every entry it links to; never lowers a level; party only.
 
 - Players: the Journal tab is replaced by People (/people/): discovered NPCs with a live name filter, teaser and where they were met, plus a short Recently learned list.
+
+- Gear: new Item model (armour by zone, weapons with mastery, damage type, damage modifier and refinement, equip status; migration 0003). Character page shows Guard per zone (base 2/4/4 + best equipped armour) and the equipped weapon with Attack and Crit buttons. Players equip/unequip their own items; the GM adds items in the admin.
+
+- Combat rules clarified (CLAUDE.md, character page hint, worked-example test): Guard is added to the player's defence roll; a player's attack total minus the monster's Guard is the damage.
+
+- Armour bonus: the best equipped piece in a zone raises that zone's Guard and also reduces damage taken there (armour_bonus_for helper); character page and CLAUDE.md say so.

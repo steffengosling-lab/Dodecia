@@ -126,3 +126,90 @@ class RollButtonTests(TestCase):
         for outcome in ("normal", "crit_success"):
             self.client.post(reverse("characters:add_xp"), {"mastery": mastery.pk, "outcome": outcome})
         self.assertEqual(sorted(e.amount for e in self.character.xp_events.all()), [1, 2])
+
+
+class GearTests(TestCase):
+    def setUp(self):
+        from characters.models import Item
+        from rules.models import DamageType
+
+        self.Item = Item
+        seed_all()
+        self.user = User.objects.create_user("ada", password=PW)
+        self.character = create_character(self.user, "Brannoc")
+        self.melee = Mastery.objects.get(slug="one_handed")
+        self.slash = DamageType.objects.first()
+        self.client.login(username="ada", password=PW)
+
+    def armour(self, name, zone, bonus, equipped=True):
+        return self.Item.objects.create(character=self.character, name=name, kind="armour", zone=zone,
+                                        guard_bonus=bonus, equipped=equipped)
+
+    def test_guard_is_base_plus_best_equipped_piece_per_zone(self):
+        from characters.services import guard_for
+
+        self.armour("Helmet", "head", 3)
+        self.armour("Gambeson", "body", 2)
+        self.armour("Plate", "body", 4, equipped=False)  # not worn, so it does not count
+        totals = {g["zone"]: g["total"] for g in guard_for(self.character)}
+        self.assertEqual(totals, {"head": 5, "body": 6, "legs": 4})
+        self.armour("Mail", "body", 3)
+        self.assertEqual({g["zone"]: g["total"] for g in guard_for(self.character)}["body"], 7)
+
+    def test_a_plus_one_weapon_adds_to_damage_and_only_one_weapon_is_equipped(self):
+        from characters.services import equipped_weapon, toggle_equipped
+
+        sword = self.Item.objects.create(character=self.character, name="Sword", kind="weapon", mastery=self.melee,
+                                         damage_type=self.slash, damage_modifier=2, refinement=1)
+        axe = self.Item.objects.create(character=self.character, name="Axe", kind="weapon", mastery=self.melee,
+                                       damage_type=self.slash)
+        toggle_equipped(sword)
+        toggle_equipped(axe)
+        self.assertEqual(equipped_weapon(self.character), axe)
+        sword.refresh_from_db()
+        self.assertFalse(sword.equipped)
+        self.assertEqual((sword.total_damage_modifier, sword.display_name), (3, "Sword +1"))
+
+    def test_character_page_shows_guard_weapon_and_attack_button(self):
+        self.armour("Helmet", "head", 3)
+        sword = self.Item.objects.create(character=self.character, name="Sword", kind="weapon", mastery=self.melee,
+                                         damage_type=self.slash, refinement=1, equipped=True)
+        page = self.client.get(reverse("characters:detail")).content.decode()
+        self.assertIn("Helmet", page)
+        self.assertIn("Sword +1", page)
+        self.assertIn(">Attack<", page)
+
+    def test_players_can_equip_only_their_own_items(self):
+        mine = self.armour("Helmet", "head", 3, equipped=False)
+        other = create_character(User.objects.create_user("bo", password=PW), "Other")
+        theirs = self.Item.objects.create(character=other, name="Hat", kind="armour", zone="head", guard_bonus=1)
+        self.client.post(reverse("characters:equip", args=[mine.pk]))
+        self.assertEqual(self.client.post(reverse("characters:equip", args=[theirs.pk])).status_code, 404)
+        mine.refresh_from_db()
+        theirs.refresh_from_db()
+        self.assertTrue(mine.equipped)
+        self.assertFalse(theirs.equipped)
+
+    def test_armour_needs_a_zone_and_a_weapon_needs_a_mastery(self):
+        from django.core.exceptions import ValidationError
+
+        with self.assertRaises(ValidationError):
+            self.Item(character=self.character, name="Hat", kind="armour").full_clean()
+        with self.assertRaises(ValidationError):
+            self.Item(character=self.character, name="Stick", kind="weapon").full_clean()
+
+
+class ArmourBonusTests(TestCase):
+    def test_armour_bonus_is_the_best_equipped_piece_in_the_zone_and_reduces_damage(self):
+        from characters.models import Item
+        from characters.services import armour_bonus_for
+        from rules import services
+
+        seed_all()
+        character = create_character(User.objects.create_user("ada", password=PW), "Brannoc")
+        Item.objects.create(character=character, name="Helmet", kind="armour", zone="head", guard_bonus=3, equipped=True)
+        Item.objects.create(character=character, name="Plate", kind="armour", zone="body", guard_bonus=4)  # not worn
+        self.assertEqual(armour_bonus_for(character, "head"), 3)
+        self.assertEqual(armour_bonus_for(character, "body"), 0)
+        # Attack Value 14 against a defence of 9 (roll plus Guard), monster modifier +2: 7, less the helmet's 3.
+        self.assertEqual(services.monster_damage(14, 9, 2, armour_bonus=armour_bonus_for(character, "head")), 4)

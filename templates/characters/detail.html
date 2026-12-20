@@ -20,6 +20,33 @@
 </section>
 
 <section>
+  <h2>Guard</h2>
+  <p class="hint">Add the Guard of the zone being hit to your defence roll. Guard is how hard you are to hit. The armour bonus (the + part) is also taken off any damage you suffer in that zone.</p>
+  <dl class="guard-grid">
+    {% for g in guard %}<div><dt>{{ g.zone|capfirst }}</dt><dd><strong>{{ g.total }}</strong> <span class="muted">{{ g.base }}{% if g.item %} + {{ g.item.name }} (+{{ g.bonus }}){% endif %}</span></dd></div>{% endfor %}
+  </dl>
+  {% if weapon %}
+  <h3>Weapon</h3>
+  <p><strong>{{ weapon.display_name }}</strong> <span class="muted">{{ weapon.mastery.name }}{% if weapon.damage_type %}, {{ weapon.damage_type.name }}{% endif %}, damage {{ weapon.total_damage_modifier|stringformat:"+d" }}</span></p>
+  <form method="post" action="{% url 'characters:add_xp' %}" class="roll-form">{% csrf_token %}
+    <input type="hidden" name="mastery" value="{{ weapon.mastery_id }}"><input type="hidden" name="note" value="Attack with {{ weapon.display_name }}">
+    <button class="button roll-btn" name="outcome" value="normal" title="Log an attack roll (+1 XP)">Attack</button>
+    <button class="button roll-btn roll-crit" name="outcome" value="crit_success" title="Log a natural 12 or natural 1 (+2 XP)">Crit</button>
+  </form>
+  {% else %}<p class="empty">No weapon equipped.</p>{% endif %}
+  {% if items %}
+  <h3>Gear</h3>
+  <ul class="status-list">
+    {% for i in items %}
+    <li class="status"><strong>{{ i.display_name }}</strong> <span class="muted">{{ i.get_kind_display }}{% if i.zone %}, {{ i.get_zone_display }} +{{ i.guard_bonus }}{% endif %}</span>
+      {% if i.kind != "other" %}<form method="post" action="{% url 'characters:equip' i.pk %}" class="roll-form">{% csrf_token %}<button class="button button-quiet">{% if i.equipped %}Unequip{% else %}Equip{% endif %}</button></form>{% endif %}
+      {% if i.equipped %}<span class="tag">equipped</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section>
   <h2>Statuses</h2>
   {% if statuses %}
   <ul class="status-list">

@@ -65,8 +65,8 @@ The user sends text, images or dictated notes and wants database changes. **Neve
 
 - Roll: d12 + mastery dice + optional 1d4 Spice, against a DC. Natural 12 succeeds, natural 1 fails with a consequence. Either earns double XP.
 - Tiers (cost, dice, cumulative XP): Beginner 0, none, 0 · Amateur 1, 1d4, 10 · Practiced 3, 1d6, 30 · Skilled 6, 2d4, 100 · Expert 10, 2d6, 200 · Master 15, 3d4, 400 (never bought). Character creation budget is 25 points.
-- 10 HP. Guard: head 2, torso 4, legs 4, plus the best armour piece per zone. Damage = margin + weapon modifier.
-- Monster Attack Value = attack base + tier bonus. The player rolls a defence against it.
+- 10 HP. Guard measures how hard something is to hit: head 2, torso 4, legs 4 for a player, plus the best equipped armour piece per zone. Player attack: the player rolls d12 + mastery dice (+ 1d4 Spice); damage = attack total - the monster's Guard, + weapon modifier (a miss does nothing).
+- Monster Attack Value = attack base + tier bonus. The player rolls a defence (d12 + mastery dice + the Guard of the zone hit) like a saving throw in reverse: damage = Attack Value - defence total + monster damage modifier - the armour bonus of the best equipped piece in that zone (the same number as its Guard bonus), never below 0, and nothing if the defence total is equal or higher.
 - Infection chance = environment + wound zone + damage type + weapon condition + major wound - treatment, capped 0 to 95, rolled with a d100 when a scene closes and again at Rest.
 - XP is 1 per roll, logged by players, pending until Rest.
 

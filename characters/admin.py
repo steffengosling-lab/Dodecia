@@ -13,6 +13,11 @@ class CharacterStatusInline(admin.TabularInline):
     extra = 0
 
 
+class ItemInline(admin.TabularInline):
+    model = models.Item
+    extra = 0
+
+
 class OccupationMasteryInline(admin.TabularInline):
     model = models.OccupationMastery
     extra = 1
@@ -23,7 +28,7 @@ class CharacterAdmin(admin.ModelAdmin):
     list_display = ("name", "kind", "occupation", "current_hp", "state", "party")
     list_filter = ("kind", "state", "party")
     search_fields = ("name",)
-    inlines = [CharacterMasteryInline, CharacterStatusInline]
+    inlines = [CharacterMasteryInline, CharacterStatusInline, ItemInline]
 
 
 @admin.register(models.Occupation)

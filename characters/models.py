@@ -222,3 +222,51 @@ class Discovery(models.Model):
     def __str__(self):
         who = self.party or self.character
         return f"{who} knows {self.entry} ({self.get_level_display()})"
+
+
+class Item(models.Model):
+    """Something a character owns. Armour adds to the Guard of one body zone, and
+    a weapon names the mastery it is rolled with and the damage type it deals.
+    Only equipped items count."""
+
+    ARMOUR, WEAPON, OTHER = "armour", "weapon", "other"
+    KINDS = [(ARMOUR, "Armour"), (WEAPON, "Weapon"), (OTHER, "Other")]
+    ZONES = [("head", "Head"), ("body", "Body"), ("legs", "Legs")]
+
+    character = models.ForeignKey(Character, on_delete=models.CASCADE, related_name="items")
+    name = models.CharField(max_length=100)
+    kind = models.CharField(max_length=10, choices=KINDS, default=OTHER)
+    equipped = models.BooleanField(default=False)
+    description = models.CharField(max_length=300, blank=True)
+    # Armour
+    zone = models.CharField(max_length=5, choices=ZONES, blank=True, help_text="Armour only: the zone it guards.")
+    guard_bonus = models.PositiveSmallIntegerField(default=0, help_text="Armour only: added to the zone's base Guard.")
+    # Weapons
+    mastery = models.ForeignKey("rules.Mastery", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+                                help_text="Weapons only: the mastery used to attack with it.")
+    damage_type = models.ForeignKey("rules.DamageType", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    damage_modifier = models.SmallIntegerField(default=0, help_text="Weapons only: the weapon's own damage modifier.")
+    refinement = models.SmallIntegerField(default=0, help_text="Weapons only: extra damage from refining, e.g. 1 for a +1 sword.")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["kind", "name"]
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if self.kind == self.ARMOUR and not self.zone:
+            raise ValidationError({"zone": "Armour needs a zone."})
+        if self.kind == self.WEAPON and self.mastery_id is None:
+            raise ValidationError({"mastery": "A weapon needs the mastery it is rolled with."})
+
+    @property
+    def total_damage_modifier(self):
+        return self.damage_modifier + self.refinement
+
+    @property
+    def display_name(self):
+        return f"{self.name} +{self.refinement}" if self.kind == self.WEAPON and self.refinement > 0 else self.name

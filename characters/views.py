@@ -1,13 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.session import get_active_character
 from rules.models import Mastery, Tier
 
 from .models import XPEvent
-from .services import effective_tier_order, log_xp, pending_xp
+from .services import effective_tier_order, equipped_weapon, guard_for, log_xp, pending_xp, toggle_equipped
 
 
 @login_required
@@ -46,6 +46,9 @@ def detail(request):
             for value, label in Mastery.CATEGORIES
         ],
         "outcomes": XPEvent.OUTCOMES,
+        "guard": guard_for(character),
+        "weapon": equipped_weapon(character),
+        "items": character.items.all(),
         "recent_xp": character.xp_events.select_related("mastery")[:8],
         "total_pending": sum(pending.values()),
         "hp_pips": range(character.max_hp),
@@ -70,4 +73,15 @@ def add_xp(request):
         return redirect("characters:detail")
     event = log_xp(character, mastery, outcome, request.user, note=request.POST.get("note", "")[:200])
     messages.success(request, f"Logged +{event.amount} XP for {mastery.name}. It counts after your next Rest.")
+    return redirect("characters:detail")
+
+
+@login_required
+@require_POST
+def equip(request, pk):
+    character = get_active_character(request)
+    if character is None:
+        return redirect("accounts:new_character")
+    item = get_object_or_404(character.items, pk=pk)  # only your own items
+    toggle_equipped(item)
     return redirect("characters:detail")

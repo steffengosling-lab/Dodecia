@@ -102,3 +102,39 @@ def grant_discovery(entry, level, party=None, character=None, source="GM grant")
             existing.save()
         return existing
     return Discovery.objects.create(**lookup, level=level, source=source[:120])
+
+
+# Base Guard per body zone, before armour (SRD: head 2, torso 4, legs 4).
+BASE_GUARD = {"head": 2, "body": 4, "legs": 4}
+
+
+def guard_for(character):
+    """Guard per zone: the base plus the best equipped armour piece in that zone."""
+    best = {}
+    for item in character.items.filter(kind="armour", equipped=True):
+        if item.zone and item.guard_bonus >= best.get(item.zone, (0, None))[0]:
+            best[item.zone] = (item.guard_bonus, item)
+    rows = []
+    for zone, base in BASE_GUARD.items():
+        bonus, item = best.get(zone, (0, None))
+        rows.append({"zone": zone, "base": base, "bonus": bonus, "item": item, "total": base + bonus})
+    return rows
+
+
+def armour_bonus_for(character, zone):
+    """Damage taken in a zone is reduced by the best equipped armour piece there
+    (the same number that raises that zone's Guard)."""
+    return next((g["bonus"] for g in guard_for(character) if g["zone"] == zone), 0)
+
+
+def equipped_weapon(character):
+    return character.items.filter(kind="weapon", equipped=True).select_related("mastery", "damage_type").first()
+
+
+def toggle_equipped(item):
+    """Equip or unequip an item. Equipping a weapon puts away any other weapon."""
+    item.equipped = not item.equipped
+    if item.equipped and item.kind == "weapon":
+        item.character.items.filter(kind="weapon", equipped=True).exclude(pk=item.pk).update(equipped=False)
+    item.save()
+    return item

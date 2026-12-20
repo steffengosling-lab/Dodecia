@@ -64,3 +64,13 @@ class PointBuyTests(TestCase):
         for occupation in Occupation.objects.all():
             tiers = [m.tier for m in occupation.masteries.select_related("tier")]
             self.assertEqual(services.validate_point_buy(tiers), [], occupation.name)
+
+
+class WorkedCombatExamples(TestCase):
+    def test_player_attack_beats_guard_and_monster_attack_misses_a_guarded_defence(self):
+        # d12 + mastery + Spice totals 13 against Guard 10: 3 damage.
+        self.assertEqual(services.player_attack_damage(13, 10, 0), 3)
+        # Attack Value 8 against a defence of 9 (roll plus torso Guard 4): no damage.
+        self.assertEqual(services.monster_damage(8, 9, 0), 0)
+        # A defence of 5 loses by 3.
+        self.assertEqual(services.monster_damage(8, 5, 0), 3)
