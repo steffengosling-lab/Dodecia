@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Wiki · GM · Mastery{% endblock %}
+{% block content %}
+<section>
+  <p class="crumbs"><a href="{% url 'gm:dashboard' %}">GM</a></p>
+  <h1>Wiki</h1>
+  <form method="get" class="inline-form"><input name="q" value="{{ query }}" placeholder="Search titles" aria-label="Search"><button class="button">Search</button></form>
+  <ul class="entry-list">
+    {% for r in rows %}
+    <li><a href="{% url 'gm:wiki_entry' r.entry.slug %}">{{ r.entry.title }}</a> <span class="muted">{{ r.entry.get_kind_display }}</span>
+      {% if r.level %}<span class="tag tag-level-{{ r.level }}">{{ r.label }}</span>{% else %}<span class="muted">hidden</span>{% endif %}</li>
+    {% empty %}<li class="empty">No entries.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

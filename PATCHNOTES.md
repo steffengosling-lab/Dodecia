@@ -8,3 +8,5 @@
 
 ## 2026-12-20 (UI)
 - Character page: each mastery row has Roll (+1 XP) and Crit (+2 XP) buttons; the bottom Log a roll dropdowns are removed.
+
+- GM: Wiki reveal pages (gm/wiki/): Reveal (Known) and Rumour buttons for an entry and every entry it links to; never lowers a level; party only.

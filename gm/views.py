@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from characters.models import Character, CharacterStatus, Discovery, Party, XPEvent
-from characters.services import consolidate_xp, pending_xp
+from characters.services import consolidate_xp, grant_discovery, pending_xp
 from rules.models import StatusDefinition
 from scenes.models import Scene
 from wiki.models import Entry
@@ -181,3 +181,52 @@ def themes(request):
         return redirect("gm:themes")
     rows = [{"biome": b, "slug": b.theme_slug, "available": theme_file_exists(b.theme_slug)} for b in Biome.objects.all()]
     return render(request, "gm/themes.html", {"rows": rows, "previewing": request.session.get(PREVIEW_KEY)})
+
+
+@gm_required
+def wiki_index(request):
+    party = Party.default()
+    levels = dict(Discovery.objects.filter(party=party, character__isnull=True).values_list("entry_id", "level"))
+    query = request.GET.get("q", "").strip()
+    entries = Entry.objects.all()
+    if query:
+        entries = entries.filter(title__icontains=query)
+    names = dict(Entry.LEVELS)
+    rows = [{"entry": e, "level": levels.get(e.pk), "label": names.get(levels.get(e.pk))} for e in entries.order_by("title")]
+    return render(request, "gm/wiki_index.html", {"rows": rows, "query": query})
+
+
+@gm_required
+def wiki_entry(request, slug):
+    """The GM's view of an entry: everything on it, and a Reveal button for it and each entry it links to."""
+    import re
+
+    from wiki.templatetags.wiki_extras import LINK
+
+    party = Party.default()
+    entry = get_object_or_404(Entry, slug=slug)
+    sections = list(entry.sections.all())
+    slugs = []
+    for text in [entry.teaser] + [s.body for s in sections]:
+        for found in LINK.findall(text or ""):
+            if found not in slugs and found != entry.slug:
+                slugs.append(found)
+    levels = dict(Discovery.objects.filter(party=party, character__isnull=True).values_list("entry_id", "level"))
+    linked = [{"entry": e, "level": levels.get(e.pk)} for e in Entry.objects.filter(slug__in=slugs)]
+    return render(request, "gm/wiki_entry.html", {
+        "entry": entry, "sections": sections, "linked": linked, "level": levels.get(entry.pk),
+        "level_names": dict(Entry.LEVELS), "missing": [s for s in slugs if s not in {x["entry"].slug for x in linked}],
+    })
+
+
+@gm_required
+@require_POST
+def reveal(request, pk):
+    entry = get_object_or_404(Entry, pk=pk)
+    level = int(request.POST.get("level", Entry.KNOWN)) if request.POST.get("level", "").isdigit() else Entry.KNOWN
+    if level not in (Entry.RUMOUR, Entry.KNOWN):  # Studied is granted deliberately on the Discoveries page
+        level = Entry.KNOWN
+    grant_discovery(entry, level, party=Party.default(), source=request.POST.get("source", "GM reveal"))
+    messages.success(request, f"{entry.title}: {dict(Entry.LEVELS)[level].lower()} to the party.")
+    back = request.POST.get("back", "")
+    return redirect(back if back.startswith("/gm/") else "gm:wiki_index")

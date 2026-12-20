@@ -85,3 +85,20 @@ def effective_tier_order(character_mastery, active_statuses):
         if scope == "all" or (scope == "physical" and character_mastery.mastery.is_physical):
             penalty += status.tier_penalty
     return max(0, character_mastery.tier.order - penalty)
+
+
+def grant_discovery(entry, level, party=None, character=None, source="GM grant"):
+    """Reveal an entry to a party or to one character. Never lowers an existing level."""
+    if (party is None) == (character is None):
+        raise ValueError("Give exactly one of party or character.")
+    from characters.models import Discovery
+
+    lookup = {"entry": entry, "party": party} if party else {"entry": entry, "character": character}
+    lookup["character" if party else "party"] = None
+    existing = Discovery.objects.filter(**lookup).first()
+    if existing:
+        if level > existing.level:
+            existing.level = level
+            existing.save()
+        return existing
+    return Discovery.objects.create(**lookup, level=level, source=source[:120])

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.title }} · GM · Mastery{% endblock %}
+{% block content %}
+{% url 'gm:wiki_entry' entry.slug as here %}
+<section>
+  <p class="crumbs"><a href="{% url 'gm:dashboard' %}">GM</a> / <a href="{% url 'gm:wiki_index' %}">Wiki</a></p>
+  <h1>{{ entry.title }} <span class="muted">{{ entry.get_kind_display }}</span></h1>
+  <p>Party: {% if level == 3 %}Studied{% elif level == 2 %}Known{% elif level == 1 %}Rumour{% else %}<strong>hidden</strong>{% endif %}
+  <form method="post" action="{% url 'gm:reveal' entry.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="back" value="{{ here }}">
+    <button class="button" name="level" value="2">Reveal</button>
+    <button class="button" name="level" value="1" title="Name and teaser only">Rumour</button></form></p>
+  {% if entry.teaser %}<p class="lede">{{ entry.teaser }}</p>{% endif %}
+  {% for s in sections %}<section class="entry-section"><h3>{{ s.heading }} <span class="muted">(tier {{ s.tier }})</span></h3><p>{{ s.body|linebreaksbr }}</p></section>{% endfor %}
+  {% if entry.gm_notes %}<section class="entry-section"><h3>GM notes</h3><p>{{ entry.gm_notes|linebreaksbr }}</p></section>{% endif %}
+</section>
+<section>
+  <h2>Links from this page</h2>
+  <ul class="entry-list">
+    {% for l in linked %}
+    <li><a href="{% url 'gm:wiki_entry' l.entry.slug %}">{{ l.entry.title }}</a>
+      {% if l.level %}<span class="tag tag-level-{{ l.level }}">{% if l.level == 3 %}Studied{% elif l.level == 2 %}Known{% else %}Rumour{% endif %}</span>{% else %}<span class="muted">hidden</span>{% endif %}
+      <form method="post" action="{% url 'gm:reveal' l.entry.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="back" value="{{ here }}">
+        <button class="button" name="level" value="2">Reveal</button>
+        <button class="link-button" name="level" value="1">Rumour</button></form></li>
+    {% empty %}<li class="empty">This page links to nothing yet. Use [[slug]] in a section to link another entry.</li>{% endfor %}
+    {% for slug in missing %}<li class="muted">[[{{ slug }}]] has no entry yet.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}
