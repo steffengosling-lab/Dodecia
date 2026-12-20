@@ -56,7 +56,7 @@ The user sends text, images or dictated notes and wants database changes. **Neve
 - **Format:** one JSON object per model, matched by natural key (name or slug), not by id. Example: `{"wiki.Entry": [{"slug": "apothecarium", "title": "The Apothecarium", "...": "..."}]}`. Links to other rows use their natural key too.
 - **Overwrite rule:** a patch **overwrites** a row with the same key (update or create). It never deletes. Fields a patch leaves out are left alone. To remove something, ask the user.
 - **Applying:** `python manage.py import_content content/NNNN_name.json` for one file, `python manage.py import_content --pending` for every patch not yet applied. Applied patches are recorded in a `PatchLog` table, so each runs once. `start.sh` runs `import_content --pending` after `migrate` and before `seed --if-empty`. Patches run in one transaction, and a bad patch changes nothing and fails the deploy.
-- **Status:** `import_content` and `PatchLog` are built (branch `import-content`, merge pending); the `start.sh` deploy step is **not built yet**. Ask the user before building it.
+- **Status:** `import_content`, `PatchLog` and the `start.sh` deploy step are built and live. Live database: SQLite on the Railway volume at `/data` (`DJANGO_DB_PATH`).
 - **Hidden means hidden:** new wiki entries and locations start undiscovered. A patch never creates a Discovery row. The GM reveals content in the game.
 - **Workflow:** (1) ask short questions if the material is unclear, (2) add the content to the open batch patch, (3) run `import_content` locally, (4) tell the user what changed in a few lines, (5) commit and push the patch yourself. Patches only: never push code, templates, CSS or settings.
 - **First sync:** the user pulls the live database once with `railway volume files download /backups/<file>.sqlite3 ./db.sqlite3`. After that the local copy is only a test bed. Patches, not the file, go to the site.
@@ -72,7 +72,7 @@ The user sends text, images or dictated notes and wants database changes. **Neve
 
 ## Git
 
-Work on a short-named branch (`git checkout -b thing`), small commits, never push to `main`, never force-push. Leave merging to the user. Pushing a branch runs CI. Deploys happen when `main` changes.
+**Patches** (`content/NNNN_*.json` only) are committed and pushed straight to `main`; that is what deploys them. **Everything else** (code, templates, CSS, settings, migrations) goes on a short-named branch (`git checkout -b thing`) with small commits, is never pushed to `main`, and is left for the user to merge and push. Never force-push. Pushing a branch runs CI. Deploys happen when `main` changes, and each deploy takes 1 to 2 minutes, so batch patches.
 
 ## Commands
 
