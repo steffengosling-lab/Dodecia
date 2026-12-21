@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Table · GM · Mastery{% endblock %}
+{% block page_class %} page-wide{% endblock %}
+{% block content %}
+<div class="gm-table">
+  <div class="gt-col">
+    <section>
+      <p class="crumbs"><a href="{% url 'gm:dashboard' %}">GM</a></p>
+      <h1>{{ party.name }}</h1>
+      <p class="lede">Day {{ campaign.current_day }}. {% if location %}<strong>{{ location.title }}</strong>{% else %}No location set{% endif %}{% if biome %}, {{ biome.name }}{% endif %}.</p>
+      {% if biome %}
+      <dl class="stats">
+        <div><dt>Infection (environment)</dt><dd>{{ infection }}%</dd></div>
+        <div><dt>Rest modifier</dt><dd>{{ rest|stringformat:"+d" }}</dd></div>
+        <div><dt>Danger</dt><dd>{{ biome.danger_rating }}</dd></div>
+        <div><dt>Travel</dt><dd>{{ biome.travel_difficulty }}</dd></div>
+      </dl>
+      {% else %}<p class="empty">Move the party to a location on the <a href="{% url 'gm:dashboard' %}">dashboard</a> to see the biome figures.</p>{% endif %}
+    </section>
+
+    <section>
+      <h2>Encounter</h2>
+      <form method="post" class="inline-form">{% csrf_token %}
+        <label class="visually-hidden" for="max-danger">Highest danger</label>
+        <select id="max-danger" name="max_danger"><option value="">Any danger</option>{% for i in "12345" %}<option value="{{ i }}">{{ i }} or lower</option>{% endfor %}</select>
+        <button class="button"{% if not biome %} disabled{% endif %}>Roll for {{ biome.name|default:"a biome" }}</button>
+      </form>
+      {% if rolled and not encounter %}<p class="empty">Nothing spawns here at that danger. Add spawns in the <a href="{% url 'admin:bestiary_monsterspawn_changelist' %}">admin</a>.</p>{% endif %}
+      {% if encounter %}
+      {% with m=encounter.monster %}
+      <div class="gm-card">
+        <h3><a href="?entry={{ m.slug }}">{{ encounter.count }} × {{ m.title }}</a></h3>
+        <dl class="stats">
+          <div><dt>Attack Value</dt><dd>{{ m.attack_value }}</dd></div>
+          <div><dt>HP each</dt><dd>{{ m.hp }}</dd></div>
+          <div><dt>Guard H/B/L</dt><dd>{{ m.guard_head }}/{{ m.guard_body }}/{{ m.guard_legs }}</dd></div>
+          <div><dt>Damage</dt><dd>{{ m.damage_modifier|stringformat:"+d" }} {{ m.damage_type.name }}</dd></div>
+          <div><dt>Infection H/B/L</dt><dd>{{ encounter.infection_by_zone.head }}/{{ encounter.infection_by_zone.body }}/{{ encounter.infection_by_zone.legs }}%</dd></div>
+        </dl>
+        {% if m.weakness %}<p class="hint">Weakness: {{ m.weakness }}</p>{% endif %}
+      </div>
+      {% endwith %}
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>Current scene</h2>
+      {% if scene %}
+      <p><a href="{% url 'scenes:detail' scene.pk %}"><strong>{{ scene.title }}</strong></a> <span class="tag">{{ scene.get_scene_type_display }}</span>{% if scene.lethal_stakes %} <span class="tag tag-warn">lethal stakes</span>{% endif %}</p>
+      {% if scene.notes %}<p>{{ scene.notes|linebreaksbr }}</p>{% endif %}
+      {% else %}<p class="empty">No scene is open. <a href="{% url 'scenes:list' %}">Scenes</a></p>{% endif %}
+    </section>
+
+    <section>
+      <h2>Latest quests</h2>
+      <ul class="entry-list compact">
+        {% for q in quests %}<li><a href="?entry={{ q.slug }}">{{ q.title }}</a> <span class="tag">{{ q.get_status_display }}</span></li>
+        {% empty %}<li class="empty">No quests yet.</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div class="gt-col">
+    <h2 class="gt-title">Players</h2>
+    {% for p in players %}
+    {% with c=p.character %}
+    <section class="gm-card player-card">
+      <div class="gm-card-head">
+        <h3 style="margin:0"><a href="{% url 'admin:characters_character_change' c.pk %}">{{ c.name }}</a></h3>
+        <span class="muted">{{ c.current_hp }}/{{ c.max_hp }} HP <span class="state state-{{ c.state }}">{{ c.get_state_display }}</span>{% if p.pending %} · {{ p.pending }} XP pending{% endif %}</span>
+      </div>
+      <form method="post" action="{% url 'gm:adjust_hp' c.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="back" value="{{ here }}">
+        <button class="button button-quiet" name="delta" value="-1">−1 HP</button><button class="button button-quiet" name="delta" value="1">+1 HP</button></form>
+      <dl class="guard-grid">{% for g in p.guard %}<div><dt>{{ g.zone|capfirst }}</dt><dd><strong>{{ g.total }}</strong>{% if g.item %} <span class="muted">{{ g.item.name }}</span>{% endif %}</dd></div>{% endfor %}</dl>
+      <p>{% if p.weapon %}<strong>{{ p.weapon.display_name }}</strong> <span class="muted">{{ p.weapon.damage_type.name|default:"" }}, damage {{ p.weapon.total_damage_modifier|stringformat:"+d" }}</span>{% else %}<span class="muted">No weapon equipped.</span>{% endif %}</p>
+      {% for s in p.statuses %}
+      <div class="status status-{{ s.definition.severity }}"><strong>{{ s.definition.name }}</strong>{% if s.treated %} <span class="tag">treated</span>{% endif %}
+        <form method="post" action="{% url 'gm:status_action' s.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="back" value="{{ here }}">
+          {% if not s.treated %}<button class="link-button" name="action" value="treat">Treat</button>{% endif %}<button class="link-button" name="action" value="remove">Remove</button></form></div>
+      {% endfor %}
+      {% for w in p.wounds %}<div class="status status-moderate"><strong>{{ w.damage_type.name }} to the {{ w.zone }}</strong>{% if w.infected %} <span class="tag tag-warn">infected</span>{% endif %}</div>{% endfor %}
+      <form method="post" action="{% url 'gm:add_status' c.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="back" value="{{ here }}">
+        <label class="visually-hidden" for="def-{{ c.pk }}">Condition</label>
+        <select id="def-{{ c.pk }}" name="definition">{% for d in status_definitions %}<option value="{{ d.pk }}">{{ d.name }}</option>{% endfor %}</select>
+        <input name="cause" placeholder="Cause (optional)" aria-label="Cause">
+        <button class="button button-quiet">Give condition</button></form>
+      <details class="give-item"><summary>Items ({{ p.items|length }}) · give an item</summary>
+        <ul class="entry-list compact">{% for i in p.items %}<li>{{ i.display_name }} <span class="muted">{{ i.get_kind_display }}</span>{% if i.equipped %} <span class="tag">equipped</span>{% endif %}</li>{% empty %}<li class="empty">Nothing carried.</li>{% endfor %}</ul>
+        <form method="post" action="{% url 'gm:give_item' c.pk %}" class="item-form">{% csrf_token %}<input type="hidden" name="back" value="{{ here }}">
+          {% for f in item_form %}<div>{{ f.label_tag }}{{ f }}</div>{% endfor %}
+          <button class="button">Give item</button></form>
+      </details>
+    </section>
+    {% endwith %}
+    {% empty %}<p class="empty">No player characters yet.</p>{% endfor %}
+  </div>
+
+  <div class="gt-col">
+    <h2 class="gt-title">Wiki</h2>
+    <form method="get" class="inline-form">{% if request.GET.entry %}<input type="hidden" name="entry" value="{{ request.GET.entry }}">{% endif %}
+      <input name="q" value="{{ query }}" placeholder="Search titles" aria-label="Search the wiki"><button class="button">Search</button></form>
+    <ul class="entry-list compact gt-scroll">
+      {% for r in rows %}
+      <li><a href="?entry={{ r.entry.slug }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">{{ r.entry.title }}</a> <span class="muted">{{ r.entry.get_kind_display }}</span>
+        {% if r.level %}<span class="tag tag-level-{{ r.level }}">{{ r.label }}</span>{% else %}<span class="muted">hidden</span>{% endif %}</li>
+      {% empty %}<li class="empty">No entries.</li>{% endfor %}
+    </ul>
+  </div>
+
+  <div class="gt-col">
+    <h2 class="gt-title">Entry</h2>
+    {% if entry %}
+    <h3 style="margin-top:0">{{ entry.title }} <span class="muted">{{ entry.get_kind_display }}</span></h3>
+    <p>Party: {% if level == 3 %}Studied{% elif level == 2 %}Known{% elif level == 1 %}Rumour{% else %}<strong>hidden</strong>{% endif %}
+    <form method="post" action="{% url 'gm:reveal' entry.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="back" value="{{ here }}">
+      <button class="button" name="level" value="2">Reveal</button>
+      <button class="button" name="level" value="1" title="Name and teaser only">Rumour</button></form></p>
+    {% if entry.teaser %}<p class="lede">{{ entry.teaser }}</p>{% endif %}
+    {% for s in sections %}<section class="entry-section"><h4>{{ s.heading }} <span class="muted">(tier {{ s.tier }})</span></h4><p>{{ s.body|linebreaksbr }}</p></section>{% endfor %}
+    {% if entry.gm_notes %}<section class="entry-section"><h4>GM notes</h4><p>{{ entry.gm_notes|linebreaksbr }}</p></section>{% endif %}
+    <h4>Links from this page</h4>
+    <ul class="entry-list compact">
+      {% for l in linked %}
+      <li><a href="?entry={{ l.entry.slug }}">{{ l.entry.title }}</a>
+        {% if l.level %}<span class="tag tag-level-{{ l.level }}">{% if l.level == 3 %}Studied{% elif l.level == 2 %}Known{% else %}Rumour{% endif %}</span>{% else %}<span class="muted">hidden</span>{% endif %}
+        <form method="post" action="{% url 'gm:reveal' l.entry.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="back" value="{{ here }}">
+          <button class="button button-quiet" name="level" value="2">Reveal</button><button class="link-button" name="level" value="1">Rumour</button></form></li>
+      {% empty %}<li class="empty">Links to nothing.</li>{% endfor %}
+    </ul>
+    {% else %}<p class="empty">Pick an entry from the list to read it and reveal it to the party.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

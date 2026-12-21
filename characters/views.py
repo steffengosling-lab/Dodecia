@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -37,6 +38,7 @@ def detail(request):
             "pips": range(cm.tier.order),
             "empty_pips": range(len(tiers) - 1 - cm.tier.order),
         })
+    items = list(character.items.select_related("damage_type", "mastery"))
     context = {
         "character": character,
         "rows": rows,
@@ -48,7 +50,9 @@ def detail(request):
         "outcomes": XPEvent.OUTCOMES,
         "guard": guard_for(character),
         "weapon": equipped_weapon(character),
-        "items": character.items.all(),
+        "items": items,
+        "equipped_items": [i for i in items if i.equipped],
+        "carried_items": [i for i in items if not i.equipped],
         "recent_xp": character.xp_events.select_related("mastery")[:8],
         "total_pending": sum(pending.values()),
         "hp_pips": range(character.max_hp),
@@ -84,4 +88,4 @@ def equip(request, pk):
         return redirect("accounts:new_character")
     item = get_object_or_404(character.items, pk=pk)  # only your own items
     toggle_equipped(item)
-    return redirect("characters:detail")
+    return redirect(reverse("characters:detail") + "#tab-inventory")

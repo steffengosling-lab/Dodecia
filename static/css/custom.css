@@ -238,3 +238,27 @@ thead th { color: var(--muted); font-weight: 400; font-style: italic; }
 @media (prefers-reduced-motion: no-preference) {
   .xp-fill { transition: width 0.4s ease; }
 }
+
+/* ---- Wide pages: player sheet tabs and the GM table ---- */
+.page.page-wide { max-width: 120rem; }
+.sheet-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem; align-items: start; }
+.guard-strip .guard-grid { margin-bottom: 1rem; }
+.tab-bar { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--panel-edge); margin-bottom: 1rem; }
+.sheet-tab { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 0.5rem 1rem; font: inherit; cursor: pointer; }
+.sheet-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--silver); }
+.attack-row, .item-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.attack-row { padding: 0.6rem 0.8rem; background: var(--panel); border-left: 3px solid var(--gold); margin-bottom: 1rem; }
+@media (max-width: 64rem) { .sheet-grid { grid-template-columns: 1fr; } }
+
+.gm-table { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
+.gt-col { min-width: 0; }
+.gt-title { margin-top: 0; }
+.gt-scroll { max-height: 80vh; overflow-y: auto; }
+.entry-list.compact li { padding: 0.35rem 0; }
+.entry-list.compact a { font-size: 1rem; }
+.player-card .guard-grid { margin: 0.4rem 0; }
+.give-item summary { cursor: pointer; color: var(--silver); margin: 0.5rem 0; }
+.item-form { display: grid; gap: 0.4rem; }
+.item-form label { font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 90rem) { .gm-table { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 50rem) { .gm-table { grid-template-columns: 1fr; } }
