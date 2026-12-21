@@ -89,3 +89,52 @@ class Location(Entry):
     def miles_to(self, other):
         leagues = self.leagues_to(other)
         return None if leagues is None else round(leagues * MILES_PER_LEAGUE, 1)
+
+
+class LocationLink(models.Model):
+    """A route between two locations (a road, river, pass). Links run both ways. The pair is stored
+    in a fixed order (lower id first) so a pair can only exist once. Players see a link only when
+    they know both ends."""
+
+    a = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="links_from")
+    b = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="links_to")
+    label = models.CharField(max_length=80, blank=True, help_text='Optional, e.g. "north road" or "ferry".')
+    distance_miles = models.DecimalField(
+        max_digits=6, decimal_places=1, null=True, blank=True,
+        help_text="Leave blank to work it out from the map coordinates, when both places have them.",
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["a", "b"], name="one_link_per_pair"),
+            models.CheckConstraint(condition=~models.Q(a=models.F("b")), name="link_not_to_itself"),
+        ]
+
+    def __str__(self):
+        return f"{self.a} - {self.b}"
+
+    def normalise(self):
+        """Put the lower id first. Needs both ends saved."""
+        if self.a_id and self.b_id and self.a_id > self.b_id:
+            self.a, self.b = self.b, self.a
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if self.a_id and self.a_id == self.b_id:
+            raise ValidationError("A place cannot be linked to itself.")
+        self.normalise()
+        clash = LocationLink.objects.filter(a_id=self.a_id, b_id=self.b_id).exclude(pk=self.pk)
+        if self.a_id and self.b_id and clash.exists():
+            raise ValidationError("These two places are already linked.")
+
+    def save(self, *args, **kwargs):
+        self.normalise()
+        super().save(*args, **kwargs)
+
+    @property
+    def miles(self):
+        """The distance to show: the override, else straight-line from the map, else None."""
+        if self.distance_miles is not None:
+            return float(self.distance_miles)
+        return self.a.miles_to(self.b)
